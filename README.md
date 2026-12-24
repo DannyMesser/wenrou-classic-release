@@ -8,7 +8,7 @@
 ## 下载地址
 
 - **最新正式安装包**：前往 [Releases · v3.0.2](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.2) 下载 **`WenRouMaoXian-3.0.2-Setup.exe`**（对应本地安装包 `温柔冒险-3.0.2-Setup.exe`，因 GitHub Release 文件名仅保留 ASCII 字符）
-- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.2-SHA256SUMS.txt` 核对 SHA-256 哈希值（`c9b7440bd6548ec8b0ea60a2192bea7df7b0f2c9a76d333fc166ee4de6d291e3`）：
+- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.2-SHA256SUMS.txt` 核对 SHA-256 哈希值（`0f36b878ce0cfcf9a6e3716d0b3649e2a8d3e00aa5e1964e0dc89c2b1d2da77a`）：
   ```powershell
   Get-FileHash .\WenRouMaoXian-3.0.2-Setup.exe -Algorithm SHA256
   ```
@@ -27,7 +27,7 @@
   - 跨图导航、回城卖物与自动补药（3.0.1 已修复现金装/勋章/Tab 4–5 防误卖与底层稳定性）；
   - 多药水智能路由、自动 AP/SP 加点、断线重连、防测谎守卫与 **最高优先级人工接管锁**。
 - **3.0.2 新增（重大升级）**：
-  - **WenRou Studio 全新单开子页设计**：采用顶栏 6 大主域（`总览 / 战斗与范围 / 地图与起号 / AI 轨迹与拟人 / 安全与恢复 / 设备与诊断`）+ 二级胶囊栏 + 全宽 Bento 布局；
+  - **全新单开子页设计（Graphite Instrument · 石墨仪表）**：采用 64px 左域边轨 + 44px 顶部仪器条 + 40px 下划线子页标签行、全新八角 W 波矢量徽标、50+ 枚双色 SVG 图标与全套可视化图形（HP/MP 双分段弧形仪表、只读 DMA 单向拓扑、攻击包络预览、1–21 级四职业支线 Metro 路线图、v3 vs v2 轨迹对比、P0–P4 安全优先级盾牌图、硬件连接矩阵），支持石墨 / 夜间低亮 / 暖纸日间三套护眼主题与多控台 `iframe` 紧凑模式；
   - **统一品牌视觉体系**：全套原创图标、图表、仪表与交互控件，统一为 **温柔冒险 / WenRou**；
   - **一等公民「AI 轨迹与拟人」工作区 + v3 脆快弹道型 AI 轨迹先验**：纯标准库零依赖 `pc_flow_prior_v1.bin` 升级至 `v3_crisp_dit_sapimouse_fast_balabit`（`720` 原型 / `64` 步 / `135,820 B`），提供 `human_presence` 微漂移/停顿/UI 点击开关与结构驾驶员卡片集成；
   - **1–21 级起号可视化 5 步控制台**（默认关闭，专注常规地图练级）。
