@@ -7,10 +7,10 @@
 
 ## 下载地址
 
-- **最新正式安装包**：前往 [Releases · v3.0.1](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.1) 下载 **`温柔冒险-3.0.1-Setup.exe`**
-- **完整性校验**：下载后可用 `温柔冒险-3.0.1-SHA256SUMS.txt` 核对 SHA-256 哈希值：
+- **最新正式安装包**：前往 [Releases · v3.0.1](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.1) 下载 **`WenRouMaoXian-3.0.1-Setup.exe`**（对应本地安装包 `温柔冒险-3.0.1-Setup.exe`，因 GitHub Release 文件名仅保留 ASCII 字符）
+- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.1-SHA256SUMS.txt` 核对 SHA-256 哈希值（`c267767d8034a8abdf1500dd129500d729a32f1617e5853141e1a2a35f35e96a`）：
   ```powershell
-  Get-FileHash .\温柔冒险-3.0.1-Setup.exe -Algorithm SHA256
+  Get-FileHash .\WenRouMaoXian-3.0.1-Setup.exe -Algorithm SHA256
   ```
 
 ---
