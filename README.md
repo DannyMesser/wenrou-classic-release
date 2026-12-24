@@ -1,4 +1,4 @@
-# 温柔冒险 3.0.1 · 安装包发布与使用手册
+# 温柔冒险 3.0.2 · 安装包发布与使用手册
 
 > **⚠️ 重要声明：本软件完全免费使用，仅限学习交流，严禁任何形式的传播、二次分发、商用或倒卖！**  
 > 本仓库仅公开发布 Windows 安装包（GitHub Release）与配套使用手册，**不包含源码**。
@@ -7,10 +7,10 @@
 
 ## 下载地址
 
-- **最新正式安装包**：前往 [Releases · v3.0.1](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.1) 下载 **`WenRouMaoXian-3.0.1-Setup.exe`**（对应本地安装包 `温柔冒险-3.0.1-Setup.exe`，因 GitHub Release 文件名仅保留 ASCII 字符）
-- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.1-SHA256SUMS.txt` 核对 SHA-256 哈希值（`c267767d8034a8abdf1500dd129500d729a32f1617e5853141e1a2a35f35e96a`）：
+- **最新正式安装包**：前往 [Releases · v3.0.2](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.2) 下载 **`WenRouMaoXian-3.0.2-Setup.exe`**（对应本地安装包 `温柔冒险-3.0.2-Setup.exe`，因 GitHub Release 文件名仅保留 ASCII 字符）
+- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.2-SHA256SUMS.txt` 核对 SHA-256 哈希值（`c9b7440bd6548ec8b0ea60a2192bea7df7b0f2c9a76d333fc166ee4de6d291e3`）：
   ```powershell
-  Get-FileHash .\WenRouMaoXian-3.0.1-Setup.exe -Algorithm SHA256
+  Get-FileHash .\WenRouMaoXian-3.0.2-Setup.exe -Algorithm SHA256
   ```
 
 ---
@@ -26,18 +26,22 @@
   - 平台模式 / 巡逻模式 / 拾取区域与防卡死恢复；
   - 跨图导航、回城卖物与自动补药（3.0.1 已修复现金装/勋章/Tab 4–5 防误卖与全部悬空依赖）；
   - 多药水智能路由、自动 AP/SP 加点、断线重连、防测谎守卫与 **最高优先级人工接管锁**。
-- **3.0.1 新增**：
+- **3.0.2 新增（重大升级）**：
+  - **WenRou Studio 全新单开子页重构**：拆除旧版窄竖排 12 标签侧栏，改用 Warm-Obsidian Bento 顶栏（6 大主域：`总览 / 战斗与范围 / 地图与起号 / AI 轨迹与拟人 / 安全与恢复 / 设备与诊断`）+ 二级胶囊栏 + 单行实时 DMA 遥测条 + 全宽 `1480px` 画布；
+  - **全面清除用户可见旧标识**，统一品牌为 **温柔冒险 / WenRou**；
+  - **一等公民「AI 轨迹与拟人」工作区 + v3 脆快弹道型 AI 轨迹先验**：纯标准库零依赖 `pc_flow_prior_v1.bin` 原位升级至 `v3_crisp_dit_sapimouse_fast_balabit`（`720` 原型 / `64` 步 / `135,820 B`），提供 `human_presence` 微漂移/停顿/UI 点击开关与结构驾驶员卡片集成；
+  - **1–21 级起号可视化 5 步控制台**（默认关闭，零废弃都市依赖）。
+- **3.0.1 既有基础**：
   - 彻底清除废弃都市（KPQ）悬空模块依赖，补齐原生只读 `lifecycle_ui_reader` 与通用 `npc_shop_actions`；
-  - P0 修复 `UIStatusBar` HUD 血蓝滞后回退活锁（防止血蓝冻结不喝药）；
-  - 新增独立 **1–21 级起号规划器与本地 API**（默认关闭，不影响常规 75T 挂机）。
+  - P0 修复 `UIStatusBar` HUD 血蓝滞后回退活锁（防止血蓝冻结不喝药）与现金装/勋章/Tab 4–5 防误卖。
 
 ---
 
 ## 文档导航
 
 - 📘 **[详细使用手册（使用手册.md）](使用手册.md)**：硬件准备、安装升级回滚、多控台配置、75T DMA 接入、范围攻击设置、防测谎与人工接管、1–21 级起号接口及 FAQ。
-- 📝 **[版本更新日志（CHANGELOG.md）](CHANGELOG.md)**：3.0.1 变更摘要。
-- 🔐 **[SHA-256 校验清单（温柔冒险-3.0.1-SHA256SUMS.txt）](温柔冒险-3.0.1-SHA256SUMS.txt)**。
+- 📝 **[版本更新日志（CHANGELOG.md）](CHANGELOG.md)**：3.0.2 与 3.0.1 变更摘要。
+- 🔐 **[SHA-256 校验清单（温柔冒险-3.0.2-SHA256SUMS.txt）](温柔冒险-3.0.2-SHA256SUMS.txt)**。
 
 ---
 
