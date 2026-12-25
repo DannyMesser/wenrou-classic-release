@@ -1,4 +1,4 @@
-# 温柔冒险 3.0.2 · 安装包发布与使用手册
+# 温柔冒险 3.0.3 · 安装包发布与使用手册
 
 > **⚠️ 重要声明：本软件完全免费使用，仅限学习交流，严禁任何形式的传播、二次分发、商用或倒卖！**  
 > 本仓库仅公开发布 Windows 安装包（GitHub Release）与配套使用手册，**不包含源码**。
@@ -7,10 +7,10 @@
 
 ## 下载地址
 
-- **最新正式安装包**：前往 [Releases · v3.0.2](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.2) 下载 **`WenRouMaoXian-3.0.2-Setup.exe`**（对应本地安装包 `温柔冒险-3.0.2-Setup.exe`，因 GitHub Release 文件名仅保留 ASCII 字符）
-- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.2-SHA256SUMS.txt` 核对 SHA-256 哈希值（`0f36b878ce0cfcf9a6e3716d0b3649e2a8d3e00aa5e1964e0dc89c2b1d2da77a`）：
+- **最新正式安装包**：前往 [Releases · v3.0.3](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.3) 下载 **`WenRouMaoXian-3.0.3-Setup.exe`**（对应本地安装包 `温柔冒险-3.0.3-Setup.exe`，因 GitHub Release 文件名仅保留 ASCII 字符）
+- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.3-SHA256SUMS.txt` 核对 SHA-256 哈希值（`68b1803d84e023bcefd00c716f1623c81ace862c88f614f20c7270d06a97b6be`）：
   ```powershell
-  Get-FileHash .\WenRouMaoXian-3.0.2-Setup.exe -Algorithm SHA256
+  Get-FileHash .\WenRouMaoXian-3.0.3-Setup.exe -Algorithm SHA256
   ```
 
 ---
@@ -24,24 +24,25 @@
   - 实读 DMA 技能键位单一事实源（`UIKeyConfig`），绝不静默伪造默认攻击距离。
 - **挂机生存、平台巡逻与跨图补给**：
   - 平台模式 / 巡逻模式 / 拾取区域与防卡死恢复；
-  - 跨图导航、回城卖物与自动补药（3.0.1 已修复现金装/勋章/Tab 4–5 防误卖与底层稳定性）；
+  - 跨图导航、回城卖物与自动补药；
   - 多药水智能路由、自动 AP/SP 加点、断线重连、防测谎守卫与 **最高优先级人工接管锁**。
-- **3.0.2 新增（重大升级）**：
-  - **全新单开子页设计（Graphite Instrument · 石墨仪表）**：采用 64px 左域边轨 + 44px 顶部仪器条 + 40px 下划线子页标签行、全新八角 W 波矢量徽标、50+ 枚双色 SVG 图标与全套可视化图形（HP/MP 双分段弧形仪表、只读 DMA 单向拓扑、攻击包络预览、1–21 级四职业支线 Metro 路线图、v3 vs v2 轨迹对比、P0–P4 安全优先级盾牌图、硬件连接矩阵），支持石墨 / 夜间低亮 / 暖纸日间三套护眼主题与多控台 `iframe` 紧凑模式；
-  - **统一品牌视觉体系**：全套原创图标、图表、仪表与交互控件，统一为 **温柔冒险 / WenRou**；
-  - **一等公民「AI 轨迹与拟人」工作区 + v3 脆快弹道型 AI 轨迹先验**：纯标准库零依赖 `pc_flow_prior_v1.bin` 升级至 `v3_crisp_dit_sapimouse_fast_balabit`（`720` 原型 / `64` 步 / `135,820 B`），提供 `human_presence` 微漂移/停顿/UI 点击开关与结构驾驶员卡片集成；
-  - **1–21 级起号可视化 5 步控制台**（默认关闭，专注常规地图练级）。
-- **3.0.1 既有基础**：
-  - 内置原生只读 `lifecycle_ui_reader` 与通用 `npc_shop_actions`；
-  - P0 修复 `UIStatusBar` HUD 血蓝滞后回退活锁（防止血蓝冻结不喝药）与现金装/勋章/Tab 4–5 防误卖。
+- **3.0.3 新增（重点优化）**：
+  - **多控台与单开子页全量风格统一**：`panel.html` 与右侧 `iframe` 全面对齐石墨（`graphite`）/ 夜间（`dusk`）/ 暖纸（`paper`）三套主题及双向同步，更换八角 W 波矢量徽标，移除顶栏冗余「AI 决策（离线）」按钮，可见 `N100 KVM` 统一改为 `KVM`；
+  - **信息结构重排与精简**：隐藏总览「世界地图」与「定时喊话」卡片；战斗域首位放「自动打怪与范围」；安全域首位放「测谎与防检测」并保留总览快捷入口；紧凑重构「怪物过滤与技能策略」（5 张特殊怪卡 3+2 网格、放宽技能键输入框）；
+  - **实时 DMA 地图主题重绘**：随主题实时切换平台/绳索/怪物/掉落/框选/虚线边线配色与赭金菱形角色准星标记，修复权重滑块轨道与 `路径诊断` 开关布局；
+  - **Opus 5.5 全页视觉审查（v2 → v3）闭环**：修复边轨/窗口按钮与全局表头深蓝残留、暖纸分段按钮黑边、AI 管道 `01`–`08` 顶部裁切、子页标签小点及内嵌 `iframe` 双弧仪表过小问题，战斗模式支持单行 `.gi-mode-row` 实时选中高亮，Toast 60s 去重与 5.5s 自动收起，统一 `04 操作手感模型` 与 `行为画像` 措辞；
+  - **测谎看门狗抗误报加固**：扩展 JSONL tail 并跳过高频 `anti_macro_move` 光标记录，支持 `.1` 轮转文件尾合并，对瞬时 `live_stale_cache` 放宽结案宽限，按是否进 GM 房区分告警严重度。
+- **3.0.2 / 3.0.1 既有基础**：
+  - 石墨仪表（Graphite Instrument）64px 左域边轨架构 + 纯标准库零依赖 v3 脆快弹道型 AI 轨迹先验（`v3_crisp_dit_sapimouse_fast_balabit`，`720` 原型 / `64` 步 / `135,820 B`）；
+  - 1–21 级起号可视化 5 步控制台（默认关闭），原生只读 `lifecycle_ui_reader` 与通用 `npc_shop_actions`。
 
 ---
 
 ## 文档导航
 
 - 📘 **[详细使用手册（使用手册.md）](使用手册.md)**：硬件准备、安装升级回滚、多控台配置、75T DMA 接入、范围攻击设置、防测谎与人工接管、1–21 级起号接口及 FAQ。
-- 📝 **[版本更新日志（CHANGELOG.md）](CHANGELOG.md)**：3.0.2 与 3.0.1 变更摘要。
-- 🔐 **[SHA-256 校验清单（温柔冒险-3.0.2-SHA256SUMS.txt）](温柔冒险-3.0.2-SHA256SUMS.txt)**。
+- 📝 **[版本更新日志（CHANGELOG.md）](CHANGELOG.md)**：3.0.3、3.0.2 与 3.0.1 变更摘要。
+- 🔐 **[SHA-256 校验清单（温柔冒险-3.0.3-SHA256SUMS.txt）](温柔冒险-3.0.3-SHA256SUMS.txt)**。
 
 ---
 
