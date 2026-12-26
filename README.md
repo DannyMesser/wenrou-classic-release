@@ -1,4 +1,4 @@
-# 温柔冒险 3.0.4 · 安装包发布与使用手册
+# 温柔冒险 3.0.5 · 安装包发布与使用手册
 
 > **⚠️ 重要声明：本软件完全免费使用，仅限学习交流，严禁任何形式的传播、二次分发、商用或倒卖！**  
 > 本仓库仅公开发布 Windows 安装包（GitHub Release）与配套使用手册，**不包含源码**。
@@ -7,10 +7,10 @@
 
 ## 下载地址
 
-- **最新正式安装包**：前往 [Releases · v3.0.4](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.4) 下载 **`WenRouMaoXian-3.0.4-Setup.exe`**（对应本地安装包 `温柔冒险-3.0.4-Setup.exe`，因 GitHub Release 文件名仅保留 ASCII 字符）
-- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.4-SHA256SUMS.txt` 核对 SHA-256 哈希值（`0e78e4c8e53342614359e033de0af209673a1cb2c7e50ec4affd906acaa6987f`）：
+- **最新正式安装包**：前往 [Releases · v3.0.5](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.5) 下载 **`WenRouMaoXian-3.0.5-Setup.exe`**（对应本地安装包 `温柔冒险-3.0.5-Setup.exe`，因 GitHub Release 文件名仅保留 ASCII 字符）
+- **完整性校验**：下载后可用 `WenRouMaoXian-3.0.5-SHA256SUMS.txt` 核对 SHA-256 哈希值（`f2e1fa46a09bde08aa50000bb702a9e21b9c89e6122eb7b9a3e1762d58d842d3`）：
   ```powershell
-  Get-FileHash .\WenRouMaoXian-3.0.4-Setup.exe -Algorithm SHA256
+  Get-FileHash .\WenRouMaoXian-3.0.5-Setup.exe -Algorithm SHA256
   ```
 
 ---
@@ -26,7 +26,11 @@
   - 平台模式 / 巡逻模式 / 拾取区域与防卡死恢复；
   - 跨图导航、回城卖物与自动补药；
   - 多药水智能路由、自动 AP/SP 加点、断线重连、防测谎守卫与 **最高优先级人工接管锁**。
-- **3.0.4 新增（多机看门狗与托管登录全链路加固）**：
+- **3.0.5 新增（1→80 级后台自动升级执行器上线与 12 项实机缺陷修复）**：
+  - **1→80 级后台自动升级执行器与状态持久化**：新增零 KPQ 依赖的 `classic_leveling_runner` 后台执行器与 `<data_dir>/starter_leveling_state.json` 重启自动续跑，串联彩虹岛 Lv.1–8/10、南港出岛、一转导师、金银岛练级及 Lv.21–80 渐进路线（含 Lv.21 坠落主义 `103010001` 三点站位）；多控台开放 `/api/instances/<id>/starter-leveling/*` 代理接口；修复 `AppState` 绑定丢失配置、低血 `health_current/health_maximum` 提取、国服标准键位（`Alt` 跳 / `Ctrl` 攻 / `Z` 拾取）、全拾取、近战/远程射程同步与自动加点同步；
+  - **NPC 对话、防测谎守卫与弹窗清理修复**：修复 `npc_shop_actions` 8 处防测谎二元组真值误拒与硬件点击链路，补充 `action_dismiss_dialog()`；修复跨图阻挡弹窗清理的父子死锁，优先关闭顶层模态确认窗；
+  - **1 级出生图 (`map_id == 0`) 与彩虹岛/冷启动偏移兼容**：看门狗与托管登录识别 0 号出生图在线避免误杀重拉；MemSight 放宽地图号范围覆盖彩虹岛全区（`0..2,000,000`），冷启动 `.text` 换页期支持唯一 PE 元数据自动提升防止假 `version_mismatch`。
+- **3.0.4 既有加固（多机看门狗与托管登录全链路加固）**：
   - **L2 / L3 / L4 看门狗防误重启风暴**：曾上线机台或复用卡死进程时强制清理重拉并持久化 `RUNNING` 状态在线记录；L3 重试期跳过 L2a 误重启并保留重启前诊断缓存；识别空血蓝假加载态；人工接管与用户取消生命周期自动清零陈旧重试，阻断误升级 VM 重启；
   - **短信/验证浮层遮挡识别与免 L4 退避**：登录超时与 60s 卡死快败均输出完整登录态与零可点击目标诊断（含粘性追踪与 `diag.state` 兜底）；命中浮层遮挡时跳过 VM 重启死循环并按 `600s → 1200s → 1800s` 退避告警；非遮挡型卡死进程自动执行 1 次清理重拉自愈闭环；
   - **局部 SSH 重试、死宿主短路与整机失联退避**：局部 VM 重试耗尽不再误报全量失败或误切停机等待；同轮宿主传输级失联即刻短路其余 VM；整机失联看门狗退避前移至状态探测之前，阻断全机 L3/L4 告警风暴，待任一机台上线或 SSH 恢复即自动解除；冷开机就绪等待由 `20s` 放宽至 `45s`。
@@ -40,8 +44,8 @@
 ## 文档导航
 
 - 📘 **[详细使用手册（使用手册.md）](使用手册.md)**：硬件准备、安装升级回滚、多控台配置、75T DMA 接入、范围攻击设置、防测谎与人工接管、1–21 级起号接口及 FAQ。
-- 📝 **[版本更新日志（CHANGELOG.md）](CHANGELOG.md)**：3.0.4、3.0.3、3.0.2 与 3.0.1 变更摘要。
-- 🔐 **[SHA-256 校验清单（温柔冒险-3.0.4-SHA256SUMS.txt）](温柔冒险-3.0.4-SHA256SUMS.txt)**。
+- 📝 **[版本更新日志（CHANGELOG.md）](CHANGELOG.md)**：3.0.5、3.0.4、3.0.3、3.0.2 与 3.0.1 变更摘要。
+- 🔐 **[SHA-256 校验清单（温柔冒险-3.0.5-SHA256SUMS.txt）](温柔冒险-3.0.5-SHA256SUMS.txt)**。
 
 ---
 

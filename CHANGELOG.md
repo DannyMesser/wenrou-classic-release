@@ -2,6 +2,19 @@
 
 > **完全免费使用，仅限学习交流，禁止传播、商用或倒卖！**
 
+## v3.0.5 (2026-12-27)
+
+- **普通版 1→80 级后台自动升级执行器上线与持久化**：
+  - 新增零 KPQ 依赖的 `classic_leveling_runner` 后台执行器与 `<data_dir>/starter_leveling_state.json` 重启自动续跑，串联彩虹岛 Lv.1–8/10 新手引导与打怪、南港出岛、一转导师导航、金银岛练级及 Lv.21–80 渐进路线（含 Lv.21 坠落主义 `103010001` 三点站位自动配置）；
+  - 多控台开放 `/api/instances/<id>/starter-leveling/{status,config,start,stop,reset,plan}` 代理接口；修复 `starter_leveling_1to21` 原 `AppState` 绑定丢失配置、低血 `health_current/health_maximum` 读取恒为 100%、默认 `jump_key='c'` 误开聊天窗、全拾取（`selected_loot_enabled=False`）、新手近战/法师远程射程同步及自动加点同步等实机缺陷。
+- **NPC 交互、防测谎守卫与弹窗清理链路修复**：
+  - 修复 `npc_shop_actions` 全部 8 处防测谎二元组真值误拒导致 NPC 对话与买药永远返回 `anti_macro_guard` 的 P0 缺陷，接入 `dma_closed_loop_click` / `mouse_home_click` 硬件点击链路并新增 `action_dismiss_dialog()`；
+  - 修复跨图阻挡弹窗清理的父子死锁，优先关闭顶层模态确认窗（`UIUtilDialog` / `UIUtilDialogEx` / `UINoticeDialog`）。
+- **1 级出生图 (`map_id == 0`) 与彩虹岛/冷启动偏移兼容**：
+  - 看门狗与托管登录等待支持识别 0 号出生图真实在线状态，避免 1 级新手被误判离线触发 L3 重拉；
+  - MemSight 发现与校验器放宽地图号范围覆盖彩虹岛全区（`0..2,000,000`），冷启动 `.text` 未完全换页时按唯一 PE 元数据自动提升已验证偏移配置防止假 `version_mismatch`。
+- **发行说明**：安装包与 SHA-256 校验值见 [Releases · v3.0.5](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.5)（**完全免费使用，仅限学习交流，严禁传播、商用或倒卖**）。
+
 ## v3.0.4 (2026-12-26)
 
 - **多机看门狗 L2 / L3 / L4 故障隔离与防误重启风暴**：
