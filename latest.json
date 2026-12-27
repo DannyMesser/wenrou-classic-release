@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "version": "3.0.8",
+  "tag": "v3.0.8",
+  "name": "温柔冒险 v3.0.8",
+  "published_at": "2026-12-28T00:49:02+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.8",
+  "min_patch_from": "3.0.0",
+  "features": [
+    "新增自动版本检测与结构化更新日志弹窗：单开与多控台双端顶栏接入「检查更新」按钮与新版本徽章，弹窗清晰分类展示「新版本特性」与「问题修复」",
+    "内置 jsDelivr 国内 CDN (latest.json) 秒级检测，自动回退 Fastly jsDelivr / GH Proxy Raw / 官方 GitHub Releases API",
+    "内置多路国内镜像自动加速下载 + 实时进度条/速率显示 + 强制本地 SHA-256 防篡改校验，并预留自定义高速 mirror_urls 字段（随时挂阿里云 OSS / 腾讯云 COS / Cloudflare R2）",
+    "智能双轨升级：同大版本小更自动推荐轻量增量补丁包（3.82 MB，数秒完成，不触碰 runtime/、modules/ 与个人配置），跨大版本自动选用全量包（20.78 MB）",
+    "新增「无痛一键热升级（不关游戏 · 自动续挂）」：外部只读架构绝不关闭游戏客户端，安全松键后后台约 3–8 秒静默覆盖升级并自动重启控制台恢复所有在线机台挂机"
+  ],
+  "fixes": [
+    "延续并完整包含 v3.0.7 全部核心修复：根治低金币药店死循环、杜绝满血满蓝盲喝红蓝药、消除框选打怪与总开关 5 处冲突、同步 Wave 326 本机密码重登与 1→80 实机闭环修复",
+    "下载前校验 PE 文件头拒绝镜像错误 HTML 页，下载后与启动前双重 SHA-256 校验拦截损坏/篡改包并自动切下一条镜像通道"
+  ],
+  "notes": "## 温柔冒险 3.0.8（全量原地升级包 + 3.82 MB 轻量增量补丁包）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**  \n> **升级建议**：已安装 `v3.0.0`–`v3.0.7` 的用户推荐直接下载 **`WenRouMaoXian-3.0.8-Patch.exe`（仅 3.82 MB）**；首次安装或 `v2.x` 及更早版本请下载 **`WenRouMaoXian-3.0.8-Setup.exe`（20.78 MB）**。安装后自 `v3.0.8` 起即可在程序内一键加速检测与无痛热升级！\n\n### ✨ 新版本特性\n- 新增自动版本检测与结构化更新日志弹窗：单开与多控台双端顶栏接入「检查更新」按钮与新版本徽章，弹窗清晰分类展示「新版本特性」与「问题修复」\n- 内置 jsDelivr 国内 CDN (latest.json) 秒级检测，自动回退 Fastly jsDelivr / GH Proxy Raw / 官方 GitHub Releases API\n- 内置多路国内镜像自动加速下载 + 实时进度条/速率显示 + 强制本地 SHA-256 防篡改校验，并预留自定义高速 mirror_urls 字段（随时挂阿里云 OSS / 腾讯云 COS / Cloudflare R2）\n- 智能双轨升级：同大版本小更自动推荐轻量增量补丁包（3.82 MB，数秒完成，不触碰 runtime/、modules/ 与个人配置），跨大版本自动选用全量包（20.78 MB）\n- 新增「无痛一键热升级（不关游戏 · 自动续挂）」：外部只读架构绝不关闭游戏客户端，安全松键后后台约 3–8 秒静默覆盖升级并自动重启控制台恢复所有在线机台挂机\n\n### 🔧 问题修复与安全加固\n- 延续并完整包含 v3.0.7 全部核心修复：根治低金币药店死循环、杜绝满血满蓝盲喝红蓝药、消除框选打怪与总开关 5 处冲突、同步 Wave 326 本机密码重登与 1→80 实机闭环修复\n- 下载前校验 PE 文件头拒绝镜像错误 HTML 页，下载后与启动前双重 SHA-256 校验拦截损坏/篡改包并自动切下一条镜像通道\n\n### 文件校验（SHA-256）\n```text\n50d0dad049ac5f7b8d966a322dd0e6aaae9ca9d4afbbb9b854a28cecbe959472  WenRouMaoXian-3.0.8-Patch.exe\nf68d80ecd09227b26e4c5fe3cad9ab184244d06daa86f49396240245978d8978  WenRouMaoXian-3.0.8-Setup.exe\n```\n- 增量补丁包体积：`4,009,261 B`（`3.82 MiB`）\n- 全量安装包体积：`21,787,193 B`（`20.78 MiB`）\n",
+  "patch": {
+    "name": "WenRouMaoXian-3.0.8-Patch.exe",
+    "size": 4009261,
+    "sha256": "50d0dad049ac5f7b8d966a322dd0e6aaae9ca9d4afbbb9b854a28cecbe959472",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.8/WenRouMaoXian-3.0.8-Patch.exe",
+    "mirror_urls": []
+  },
+  "full": {
+    "name": "WenRouMaoXian-3.0.8-Setup.exe",
+    "size": 21787193,
+    "sha256": "f68d80ecd09227b26e4c5fe3cad9ab184244d06daa86f49396240245978d8978",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.8/WenRouMaoXian-3.0.8-Setup.exe",
+    "mirror_urls": []
+  }
+}
