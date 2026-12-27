@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "version": "3.0.9",
-  "tag": "v3.0.9",
-  "name": "温柔冒险 v3.0.9",
-  "published_at": "2026-12-28T04:34:16+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.9",
+  "version": "3.0.10",
+  "tag": "v3.0.10",
+  "name": "温柔冒险 v3.0.10",
+  "published_at": "2026-12-28T04:40:49+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.10",
   "min_patch_from": "3.0.0",
   "features": [],
   "fixes": [
-    "修复 dev_modules/anti_macro_release_guard.py 中 blocked 确认退避状态被重置、_resilient_poll_once NameError、ACTIVE_STATES/确认态遗漏 confirming/escaping 及 _NOTICE_INCOMPLETE_TOKENS 遗漏「未识别确认按钮」的问题，并在 tests/test_v231_anti_macro_release_guard.py 补充回归测试。",
-    "根因定位：dev_modules/anti_macro_release_guard.py 在测谎结果确认阶段存在四处缺陷：(1) blocked 退避重试状态下 _resilient_poll_once 在 not act_active 时会反复调用 _reset_notice_retry_state 清零 _wm_am_notice_blocked_since，导致重试点击确认永不触发；(2) _resilient_poll_once 异常块引用未定义变量 shifted/saved_first 触发 NameError；(3) ACTIVE_STATES 与 _is_notice_confirm_active 遗漏 confirming/escaping 导致释放守卫可能提前放行取消确认点击；(4) _NOTICE_INCOMPLETE_TOKENS 遗漏「未识别确认按钮」。"
+    "在 multi_potion_router_hook.py 中新增 _is_beginner_fast_retreat_authorized() 门控，仅在 1-21 自动升级或 SOLO_LIFECYCLE 激活时允许触发低血自动回城，非激活状态下拦截回城并清理遗留的 low_hp_no_potion 信号，同时在 tests/test_classic_kpq_free_and_starter_1to21.py 补充对应回归用例。",
+    "根因定位：dev_modules/multi_potion_router_hook.py 中的 _maybe_beginner_fast_retreat() 未校验 1-21 自动升级或 SOLO_LIFECYCLE 是否激活，导致 Lv<21 角色在射手村训练场1(104040000) 框选打怪时，一旦绑定红药余量为 0 且 HP<50%，即被强制触发跨图导航前往射手村(100000000)并绕过框选区限制。"
   ],
-  "notes": "## 温柔冒险 3.0.9\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 问题修复与核验\n- 修复 dev_modules/anti_macro_release_guard.py 中 blocked 确认退避状态被重置、_resilient_poll_once NameError、ACTIVE_STATES/确认态遗漏 confirming/escaping 及 _NOTICE_INCOMPLETE_TOKENS 遗漏「未识别确认按钮」的问题，并在 tests/test_v231_anti_macro_release_guard.py 补充回归测试。\n- 根因定位：dev_modules/anti_macro_release_guard.py 在测谎结果确认阶段存在四处缺陷：(1) blocked 退避重试状态下 _resilient_poll_once 在 not act_active 时会反复调用 _reset_notice_retry_state 清零 _wm_am_notice_blocked_since，导致重试点击确认永不触发；(2) _resilient_poll_once 异常块引用未定义变量 shifted/saved_first 触发 NameError；(3) ACTIVE_STATES 与 _is_notice_confirm_active 遗漏 confirming/escaping 导致释放守卫可能提前放行取消确认点击；(4) _NOTICE_INCOMPLETE_TOKENS 遗漏「未识别确认按钮」。\n\n### 文件校验（SHA-256）\n```text\n7830c710cf6344c62ab5da62c2e9f1b36ea8b6caad61693255d5efdd100566af  WenRouMaoXian-3.0.9-Patch.exe\n4206ccf2bddb1ec69675fbe04b026141f9d3ffd02b9f270aa73214d3da4cb0d5  WenRouMaoXian-3.0.9-Setup.exe\n```\n",
+  "notes": "## 温柔冒险 3.0.10\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 问题修复与核验\n- 在 multi_potion_router_hook.py 中新增 _is_beginner_fast_retreat_authorized() 门控，仅在 1-21 自动升级或 SOLO_LIFECYCLE 激活时允许触发低血自动回城，非激活状态下拦截回城并清理遗留的 low_hp_no_potion 信号，同时在 tests/test_classic_kpq_free_and_starter_1to21.py 补充对应回归用例。\n- 根因定位：dev_modules/multi_potion_router_hook.py 中的 _maybe_beginner_fast_retreat() 未校验 1-21 自动升级或 SOLO_LIFECYCLE 是否激活，导致 Lv<21 角色在射手村训练场1(104040000) 框选打怪时，一旦绑定红药余量为 0 且 HP<50%，即被强制触发跨图导航前往射手村(100000000)并绕过框选区限制。\n\n### 文件校验（SHA-256）\n```text\nc73b10eb86fd965d99a06dd575fa6ab0a6f0d04e082848c6e49b2a80408eae27  WenRouMaoXian-3.0.10-Patch.exe\nb7d1c6e33c18fe0497dca2f2d16f3572d99d141a96f478f7e0cb84359ff39a29  WenRouMaoXian-3.0.10-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.9-Patch.exe",
-    "size": 4011522,
-    "sha256": "7830c710cf6344c62ab5da62c2e9f1b36ea8b6caad61693255d5efdd100566af",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.9/WenRouMaoXian-3.0.9-Patch.exe",
+    "name": "WenRouMaoXian-3.0.10-Patch.exe",
+    "size": 4012389,
+    "sha256": "c73b10eb86fd965d99a06dd575fa6ab0a6f0d04e082848c6e49b2a80408eae27",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.10/WenRouMaoXian-3.0.10-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.9-Setup.exe",
-    "size": 21792681,
-    "sha256": "4206ccf2bddb1ec69675fbe04b026141f9d3ffd02b9f270aa73214d3da4cb0d5",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.9/WenRouMaoXian-3.0.9-Setup.exe",
+    "name": "WenRouMaoXian-3.0.10-Setup.exe",
+    "size": 21794965,
+    "sha256": "b7d1c6e33c18fe0497dca2f2d16f3572d99d141a96f478f7e0cb84359ff39a29",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.10/WenRouMaoXian-3.0.10-Setup.exe",
     "mirror_urls": []
   }
 }
