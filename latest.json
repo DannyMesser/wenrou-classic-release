@@ -1,35 +1,29 @@
 {
   "schema": 1,
-  "version": "3.0.8",
-  "tag": "v3.0.8",
-  "name": "温柔冒险 v3.0.8",
-  "published_at": "2026-12-28T00:55:14+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.8",
+  "version": "3.0.9",
+  "tag": "v3.0.9",
+  "name": "温柔冒险 v3.0.9",
+  "published_at": "2026-12-28T04:34:16+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.9",
   "min_patch_from": "3.0.0",
-  "features": [
-    "新增自动版本检测与结构化更新日志弹窗：单开与多控台双端顶栏接入「检查更新」按钮与新版本徽章，弹窗清晰分类展示「新版本特性」与「问题修复」",
-    "内置 jsDelivr 国内 CDN (latest.json) 秒级检测，自动回退 Fastly jsDelivr / GH Proxy Raw / 官方 GitHub Releases API",
-    "内置多路国内镜像自动加速下载 + 实时进度条/速率显示 + 强制本地 SHA-256 防篡改校验，并预留自定义高速 mirror_urls 字段（随时挂阿里云 OSS / 腾讯云 COS / Cloudflare R2）",
-    "智能双轨升级：同大版本小更自动推荐轻量增量补丁包（3.82 MB，数秒完成，不触碰 runtime/、modules/ 与个人配置），跨大版本自动选用全量包（20.78 MB）",
-    "新增「无痛一键热升级（不关游戏 · 自动续挂）」：外部只读架构绝不关闭游戏客户端，安全松键后后台约 3–8 秒静默覆盖升级并自动重启控制台恢复所有在线机台挂机"
-  ],
+  "features": [],
   "fixes": [
-    "延续并完整包含 v3.0.7 全部核心修复：根治低金币药店死循环、杜绝满血满蓝盲喝红蓝药、消除框选打怪与总开关 5 处冲突、同步 Wave 326 本机密码重登与 1→80 实机闭环修复",
-    "下载前校验 PE 文件头拒绝镜像错误 HTML 页，下载后与启动前双重 SHA-256 校验拦截损坏/篡改包并自动切下一条镜像通道"
+    "修复 dev_modules/anti_macro_release_guard.py 中 blocked 确认退避状态被重置、_resilient_poll_once NameError、ACTIVE_STATES/确认态遗漏 confirming/escaping 及 _NOTICE_INCOMPLETE_TOKENS 遗漏「未识别确认按钮」的问题，并在 tests/test_v231_anti_macro_release_guard.py 补充回归测试。",
+    "根因定位：dev_modules/anti_macro_release_guard.py 在测谎结果确认阶段存在四处缺陷：(1) blocked 退避重试状态下 _resilient_poll_once 在 not act_active 时会反复调用 _reset_notice_retry_state 清零 _wm_am_notice_blocked_since，导致重试点击确认永不触发；(2) _resilient_poll_once 异常块引用未定义变量 shifted/saved_first 触发 NameError；(3) ACTIVE_STATES 与 _is_notice_confirm_active 遗漏 confirming/escaping 导致释放守卫可能提前放行取消确认点击；(4) _NOTICE_INCOMPLETE_TOKENS 遗漏「未识别确认按钮」。"
   ],
-  "notes": "## 温柔冒险 3.0.8（全量原地升级包 + 3.82 MB 轻量增量补丁包）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**  \n> **升级建议**：已安装 `v3.0.0`–`v3.0.7` 的用户推荐直接下载 **`WenRouMaoXian-3.0.8-Patch.exe`（仅 3.82 MB）**；首次安装或 `v2.x` 及更早版本请下载 **`WenRouMaoXian-3.0.8-Setup.exe`（20.78 MB）**。安装后自 `v3.0.8` 起即可在程序内一键加速检测与无痛热升级！\n\n### ✨ 新版本特性\n- 新增自动版本检测与结构化更新日志弹窗：单开与多控台双端顶栏接入「检查更新」按钮与新版本徽章，弹窗清晰分类展示「新版本特性」与「问题修复」\n- 内置 jsDelivr 国内 CDN (latest.json) 秒级检测，自动回退 Fastly jsDelivr / GH Proxy Raw / 官方 GitHub Releases API\n- 内置多路国内镜像自动加速下载 + 实时进度条/速率显示 + 强制本地 SHA-256 防篡改校验，并预留自定义高速 mirror_urls 字段（随时挂阿里云 OSS / 腾讯云 COS / Cloudflare R2）\n- 智能双轨升级：同大版本小更自动推荐轻量增量补丁包（3.82 MB，数秒完成，不触碰 runtime/、modules/ 与个人配置），跨大版本自动选用全量包（20.78 MB）\n- 新增「无痛一键热升级（不关游戏 · 自动续挂）」：外部只读架构绝不关闭游戏客户端，安全松键后后台约 3–8 秒静默覆盖升级并自动重启控制台恢复所有在线机台挂机\n\n### 🔧 问题修复与安全加固\n- 延续并完整包含 v3.0.7 全部核心修复：根治低金币药店死循环、杜绝满血满蓝盲喝红蓝药、消除框选打怪与总开关 5 处冲突、同步 Wave 326 本机密码重登与 1→80 实机闭环修复\n- 下载前校验 PE 文件头拒绝镜像错误 HTML 页，下载后与启动前双重 SHA-256 校验拦截损坏/篡改包并自动切下一条镜像通道\n\n### 文件校验（SHA-256）\n```text\n03a9e2f1b6c9103e184788b96c4f39e7ce5679d6a8f64e20204d17e9ecc3c023  WenRouMaoXian-3.0.8-Patch.exe\nceb8cb101d5f315e32a524e72093c69062719faa4a40c5103ff69de14672646f  WenRouMaoXian-3.0.8-Setup.exe\n```\n- 增量补丁包体积：`4,009,228 B`（`3.82 MiB`）\n- 全量安装包体积：`21,788,900 B`（`20.78 MiB`）\n",
+  "notes": "## 温柔冒险 3.0.9\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 问题修复与核验\n- 修复 dev_modules/anti_macro_release_guard.py 中 blocked 确认退避状态被重置、_resilient_poll_once NameError、ACTIVE_STATES/确认态遗漏 confirming/escaping 及 _NOTICE_INCOMPLETE_TOKENS 遗漏「未识别确认按钮」的问题，并在 tests/test_v231_anti_macro_release_guard.py 补充回归测试。\n- 根因定位：dev_modules/anti_macro_release_guard.py 在测谎结果确认阶段存在四处缺陷：(1) blocked 退避重试状态下 _resilient_poll_once 在 not act_active 时会反复调用 _reset_notice_retry_state 清零 _wm_am_notice_blocked_since，导致重试点击确认永不触发；(2) _resilient_poll_once 异常块引用未定义变量 shifted/saved_first 触发 NameError；(3) ACTIVE_STATES 与 _is_notice_confirm_active 遗漏 confirming/escaping 导致释放守卫可能提前放行取消确认点击；(4) _NOTICE_INCOMPLETE_TOKENS 遗漏「未识别确认按钮」。\n\n### 文件校验（SHA-256）\n```text\n7830c710cf6344c62ab5da62c2e9f1b36ea8b6caad61693255d5efdd100566af  WenRouMaoXian-3.0.9-Patch.exe\n4206ccf2bddb1ec69675fbe04b026141f9d3ffd02b9f270aa73214d3da4cb0d5  WenRouMaoXian-3.0.9-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.8-Patch.exe",
-    "size": 4009228,
-    "sha256": "03a9e2f1b6c9103e184788b96c4f39e7ce5679d6a8f64e20204d17e9ecc3c023",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.8/WenRouMaoXian-3.0.8-Patch.exe",
+    "name": "WenRouMaoXian-3.0.9-Patch.exe",
+    "size": 4011522,
+    "sha256": "7830c710cf6344c62ab5da62c2e9f1b36ea8b6caad61693255d5efdd100566af",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.9/WenRouMaoXian-3.0.9-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.8-Setup.exe",
-    "size": 21788900,
-    "sha256": "ceb8cb101d5f315e32a524e72093c69062719faa4a40c5103ff69de14672646f",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.8/WenRouMaoXian-3.0.8-Setup.exe",
+    "name": "WenRouMaoXian-3.0.9-Setup.exe",
+    "size": 21792681,
+    "sha256": "4206ccf2bddb1ec69675fbe04b026141f9d3ffd02b9f270aa73214d3da4cb0d5",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.9/WenRouMaoXian-3.0.9-Setup.exe",
     "mirror_urls": []
   }
 }
