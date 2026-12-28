@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "version": "3.0.13",
-  "tag": "v3.0.13",
-  "name": "温柔冒险 v3.0.13",
-  "published_at": "2026-12-29T00:44:32+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.13",
+  "version": "3.0.14",
+  "tag": "v3.0.14",
+  "name": "温柔冒险 v3.0.14",
+  "published_at": "2026-12-29T00:54:00+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.14",
   "min_patch_from": "3.0.0",
   "features": [],
   "fixes": [
-    "1. 在掉落与拾取面板新增「开启物品拾取」总开关（auto_pickup）并同步前后端状态，同时在 pickup_region_hook / motion_stability_hook 全拾取入口强制生效；2. 修复打怪与拾取并行时的距离误判死锁（收紧原地拾取判距至 48×36px，未贴近且未触发拾取时放行继续走近）；3. 优化 box_fast_attack 打怪逻辑：增加目标粘性（24px 滞回防左右摇摆）、群怪转向密度优先、远距离掉落（>72px）不打断攻击范围内近身出手，以及面向转向 sample_seq 0.35s 超时防卡死，并补充完整回归测试。",
-    "根因定位：1. 掉落与拾取面板此前仅有指定掉落筛选开关与框选范围限制，缺少直接控制是否拾取物品的总开关，且当 auto_pickup 关闭时部分指定拾取/扫图入口未统一拦截；2. 同时开启打怪与拾取时，motion_stability_hook._r3_run_selected_pickup 误用 128–160px 搜索半径（pickup_radius）触发原地停步拾取并直接返回 True，导致角色在距掉落物 50–160px 处既停走不靠近捡取、又拦截攻击逻辑；3. box_fast_attack 在远距离掉落激活时无条件让位打断近身攻击，且缺少目标粘性与面向转向帧序超时兜底。"
+    "1. 完成 3.0.1 UIAntiMacroNonFinite 496B 布局适配全链路深度核查与加固（index_state=0x1B0 / decoy_array=0x1B8 / decoded_list=0x1C0 / flag2=0x1E1 三偏移分离，mode 5 干扰路径复用 mode 0 仿射逆映射，扫描器邻接守卫）。",
+    "2. 将 _shifted_challenge 中 current_index 异常取证阈值从 < -5 放宽至 < -70，消除 3.0.1 倒计时初值 -65 期间每 15 秒误触发只读取证快照；补全 _attach_496_illusion_array 异常早退分支的 mode5_decoy_array_present = False 诊断字段。"
   ],
-  "notes": "## 温柔冒险 3.0.13\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 问题修复与核验\n- 1. 在掉落与拾取面板新增「开启物品拾取」总开关（auto_pickup）并同步前后端状态，同时在 pickup_region_hook / motion_stability_hook 全拾取入口强制生效；2. 修复打怪与拾取并行时的距离误判死锁（收紧原地拾取判距至 48×36px，未贴近且未触发拾取时放行继续走近）；3. 优化 box_fast_attack 打怪逻辑：增加目标粘性（24px 滞回防左右摇摆）、群怪转向密度优先、远距离掉落（>72px）不打断攻击范围内近身出手，以及面向转向 sample_seq 0.35s 超时防卡死，并补充完整回归测试。\n- 根因定位：1. 掉落与拾取面板此前仅有指定掉落筛选开关与框选范围限制，缺少直接控制是否拾取物品的总开关，且当 auto_pickup 关闭时部分指定拾取/扫图入口未统一拦截；2. 同时开启打怪与拾取时，motion_stability_hook._r3_run_selected_pickup 误用 128–160px 搜索半径（pickup_radius）触发原地停步拾取并直接返回 True，导致角色在距掉落物 50–160px 处既停走不靠近捡取、又拦截攻击逻辑；3. box_fast_attack 在远距离掉落激活时无条件让位打断近身攻击，且缺少目标粘性与面向转向帧序超时兜底。\n\n### 文件校验（SHA-256）\n```text\nf505a8f945084a42021662449cc19a82f2fbeb236ea5f88d37b011f99e526647  WenRouMaoXian-3.0.13-Patch.exe\nc6eabd2010e5e20ffeb567ffe30c0c402695303c20efdfd4406333604deb7495  WenRouMaoXian-3.0.13-Setup.exe\n```\n",
+  "notes": "## 温柔冒险 3.0.14\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 问题修复与核验\n- 完成 3.0.1 `UIAntiMacroNonFinite` 496B 布局适配全链路深度核查与加固（三偏移分离、`mode 5` 干扰路径复用 `mode 0` 仿射逆映射、扫描器邻接对象守卫）；\n- 将 `_shifted_challenge` 中 `current_index` 异常取证阈值从 `< -5` 放宽至 `< -70`，消除 3.0.1 倒计时初值 `-65` 期间误触发只读取证快照；\n- 补全 `_attach_496_illusion_array` 异常早退分支的 `mode5_decoy_array_present = False` 诊断字段。\n\n### 文件校验（SHA-256）\n```text\nc8f90b8e0cfd7b4b7f476b8551833e7346fe2a8fb91d3b54a6769b3f25a5f83c  WenRouMaoXian-3.0.14-Patch.exe\nebdd5dadccbfac5d07efd1b75a0753c098ae2938b5c826834cf97d6fa14c5c08  WenRouMaoXian-3.0.14-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.13-Patch.exe",
-    "size": 4039822,
-    "sha256": "f505a8f945084a42021662449cc19a82f2fbeb236ea5f88d37b011f99e526647",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.13/WenRouMaoXian-3.0.13-Patch.exe",
+    "name": "WenRouMaoXian-3.0.14-Patch.exe",
+    "size": 4040136,
+    "sha256": "c8f90b8e0cfd7b4b7f476b8551833e7346fe2a8fb91d3b54a6769b3f25a5f83c",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.14/WenRouMaoXian-3.0.14-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.13-Setup.exe",
-    "size": 21836274,
-    "sha256": "c6eabd2010e5e20ffeb567ffe30c0c402695303c20efdfd4406333604deb7495",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.13/WenRouMaoXian-3.0.13-Setup.exe",
+    "name": "WenRouMaoXian-3.0.14-Setup.exe",
+    "size": 21838503,
+    "sha256": "ebdd5dadccbfac5d07efd1b75a0753c098ae2938b5c826834cf97d6fa14c5c08",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.14/WenRouMaoXian-3.0.14-Setup.exe",
     "mirror_urls": []
   }
 }
