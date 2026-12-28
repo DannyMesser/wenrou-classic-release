@@ -1,9 +1,24 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.0.17**（界面显示：`温柔冒险 3.0.17`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.17-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.17-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.0.18**（界面显示：`温柔冒险 3.0.18`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.18-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.18-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
+
+## v3.0.18 (2026-12-29)
+
+### 彻底根治「另一台电脑点击更新后检测下载正常，但安装失败/无反应」的多重环境根因
+
+- **`[通用底层]` 修复 Inno Setup `InitializeSetup()` 自脱离 Job Object 的 4 重致命缺陷（`installer/WenRouMaoXian_Patch.iss`、`installer/WenRouMaoXian.iss`）**：
+  - 修复 `TWinStartupInfo` / `TWinProcessInformation` 未清零导致非静默向导被栈垃圾隐藏（点击没反应）的隐患，显式设定 `SW_SHOWNORMAL` / `SW_HIDE`；
+  - 修复 `QuoteArgIfNeeded` 在路径末尾反斜杠 `\` 时造成 `\"` 转义吞参数，导致 `/WENROU_DETACHED=1` 与 `/DIR` 失效的问题；
+  - 仅在真正带 `/WENROU_PANEL_PID=` 或检测到存在控台互斥锁处于 Job 中时才脱离重启，正常双击直接放行且在 `WinCreateProcessW` 失败时不自杀中止，静默脱离透传真实退出码；
+  - 保留默认 `PrivilegesRequired=lowest`，增加 `PrivilegesRequiredOverridesAllowed=commandline dialog` 与 `SetupLogging=yes`（任意安装自动留存 `%TEMP%` 诊断日志）；放宽 `Patch.iss` `IsValidWenRouInstallDir` 兼容便携/系统 Python 目录；`StopTargetDirProcesses` 扩展支持 `wscript.exe`、`WenRouMaoXian*.exe`、`HLM-Offline*.exe`，增加不依赖 WMI 的 `.NET` + `taskkill` 兜底，并修正 PowerShell `((_isTargetName $p.Name) -and [int]$p.ProcessId -ne $PID -and ...)` 表达式括号防误杀非目标目录 `python.exe`。
+- **`[通用底层]` 修复嵌套 Job 秒杀、UAC 提权失败与热升级重启后 CSRF 403 假超时（`app.py`、`control_panel/server.py`、`dev_modules/update_downloader.py`、`dev_modules/update_checker.py`、`control_panel/panel.html`、`dev_modules/wenrou_gi_shell_js_p2.py`）**：
+  - `app.py` 与 `control_panel/server.py` 新增 `_release_kill_on_close_job()`，在升级退出 `os._exit(0)` 前主动清除 `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`，彻底解决外层终端/启动器禁止 Breakaway 时连带秒杀升级子进程的难题；
+  - `server.py` 对 `GET /api/app-update/check` 与 `/download-status` 放行 `allow_stale_cookie=True` 并自动刷新 `wm_session_token` Cookie，根治热升级重启后原浏览器页面轮询被拒 `403` 假报 55 秒超时的缺陷；
+  - `update_downloader.py` 定位系统绝对路径 `powershell.exe`，安装失败/非 0 退出码写入 `seamless_upgrade_status.json` 并在前端明确提示（轮询超时放宽至 `120s`）；`launch_ready_installer` 补传 `/DIR`、`/WENROU_DETACHED=1`、`/WENROU_PANEL_PID`、`/LOG` 并在目标不可写或 `WinError 740` 时自动通过 `ShellExecuteW("runas")` 提权启动；
+  - 修复 `wenrou_gi_shell_js_p2.py` 三个更新按钮缺失 `try/catch/finally` 导致异常吞掉与按钮永久灰掉、standalone 重启未传 `--port` 及 GitHub API 回落 `patch` SHA-256 缺失问题。
 
 ## v3.0.17 (2026-12-29)
 
