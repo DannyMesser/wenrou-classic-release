@@ -7,6 +7,11 @@
 - v3.0.2
 - v3.0.1
 
+## v3.0.13 (2026-12-29)
+
+- **帮我再优化一下打怪逻辑。同时，在掉落与拾取中增加一个拾取的开关选项来控制是否拾取物品。**：1. 在掉落与拾取面板新增「开启物品拾取」总开关（auto_pickup）并同步前后端状态，同时在 pickup_region_hook / motion_stability_hook 全拾取入口强制生效；2. 修复打怪与拾取并行时的距离误判死锁（收紧原地拾取判距至 48×36px，未贴近且未触发拾取时放行继续走近）；3. 优化 box_fast_attack 打怪逻辑：增加目标粘性（24px 滞回防左右摇摆）、群怪转向密度优先、远距离掉落（>72px）不打断攻击范围内近身出手，以及面向转向 sample_seq 0.35s 超时防卡死，并补充完整回归测试。
+- **发行说明**：安装包与 SHA-256 校验值见 [Releases · v3.0.13](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.13)。
+
 ## v3.0.12 (2026-12-28)
 
 - **彻底修复「无痛一键热升级后仍为原版本」的 5 处连锁根因**：移除 `DETACHED_PROCESS` 导致的 PowerShell 空跑退出；补齐 `CREATE_BREAKAWAY_FROM_JOB` 与安装包自脱离防 Job Object 连带秒杀；修复 `PrepareToInstall` 互斥锁竞态与含空格 `/DIR=` 传参截断；修复页面标题与版本徽章硬编码 `3.0.8` 问题。

@@ -1,34 +1,29 @@
 {
   "schema": 1,
-  "version": "3.0.12",
-  "tag": "v3.0.12",
-  "name": "温柔冒险 v3.0.12",
-  "published_at": "2026-12-28T20:31:16+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.12",
+  "version": "3.0.13",
+  "tag": "v3.0.13",
+  "name": "温柔冒险 v3.0.13",
+  "published_at": "2026-12-29T00:44:32+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.13",
   "min_patch_from": "3.0.0",
-  "features": [
-    "无痛一键热升级新增全链路持久化诊断日志（%APPDATA%\\温柔冒险\\updates\\seamless_upgrade_last.log 与 Inno Setup /LOG），并按原端口 --no-open 静默重启、前端智能轮询确认版本切换后再自动刷新。",
-    "Patch.exe 与 Setup.exe 内置 WinIsProcessInJob + CreateProcessW(CREATE_BREAKAWAY_FROM_JOB) 自脱离机制，旧版 3.0.8–3.0.11 点击「手动打开安装向导」升至 3.0.12 时不会被作业对象连带中止（升至 3.0.12 后即可全程一键无痛热升级）。"
-  ],
+  "features": [],
   "fixes": [
-    "根治点击左下角「无痛一键热升级」后仍停留在原版本的头号根因：移除 update_downloader.py 启动 powershell.exe 时与 CREATE_NO_WINDOW 冲突的 DETACHED_PROCESS 标志（此前会导致 PowerShell 瞬间以 rc=0 空跑退出、一行升级脚本未执行）。",
-    "修复主控台 KILL_ON_JOB_CLOSE 作业对象在停服时连带秒杀升级脚本与安装程序的问题，新增 CREATE_BREAKAWAY_FROM_JOB 脱离并在回复 HTTP 200 后主动优雅退出主控台并释放 ControlPanelMutex。",
-    "修复 WenRouMaoXian_Patch.iss / WenRouMaoXian.iss 静默安装 PrepareToInstall 互斥锁竞态与跨目录误拦（新增 /WENROU_PANEL_PID 精准停服、5 秒退出等待与静默轮询），并修复含空格安装路径 /DIR= 未加引号导致的截断问题。",
-    "修复多控台页面标题与左上角版本徽章硬编码 3.0.8 问题，改为由 server.py 按 VERSION.txt 动态注入真实版本号。"
+    "1. 在掉落与拾取面板新增「开启物品拾取」总开关（auto_pickup）并同步前后端状态，同时在 pickup_region_hook / motion_stability_hook 全拾取入口强制生效；2. 修复打怪与拾取并行时的距离误判死锁（收紧原地拾取判距至 48×36px，未贴近且未触发拾取时放行继续走近）；3. 优化 box_fast_attack 打怪逻辑：增加目标粘性（24px 滞回防左右摇摆）、群怪转向密度优先、远距离掉落（>72px）不打断攻击范围内近身出手，以及面向转向 sample_seq 0.35s 超时防卡死，并补充完整回归测试。",
+    "根因定位：1. 掉落与拾取面板此前仅有指定掉落筛选开关与框选范围限制，缺少直接控制是否拾取物品的总开关，且当 auto_pickup 关闭时部分指定拾取/扫图入口未统一拦截；2. 同时开启打怪与拾取时，motion_stability_hook._r3_run_selected_pickup 误用 128–160px 搜索半径（pickup_radius）触发原地停步拾取并直接返回 True，导致角色在距掉落物 50–160px 处既停走不靠近捡取、又拦截攻击逻辑；3. box_fast_attack 在远距离掉落激活时无条件让位打断近身攻击，且缺少目标粘性与面向转向帧序超时兜底。"
   ],
-  "notes": "## 温柔冒险 3.0.12\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **旧版 3.0.8–3.0.11 升级提示**：因旧版内置无痛脚本存在 PowerShell 空跑缺陷，本次从 3.0.8–3.0.11 升级至 3.0.12 请在下载完成后点击一次「手动打开安装向导」；升级到 3.0.12 及之后即可稳定使用「⚡ 无痛一键热升级」。\n\n### ✨ 新版本特性\n- 无痛一键热升级新增全链路持久化诊断日志（%APPDATA%\\温柔冒险\\updates\\seamless_upgrade_last.log 与 Inno Setup /LOG），并按原端口 --no-open 静默重启、前端智能轮询确认版本切换后再自动刷新。\n- Patch.exe 与 Setup.exe 内置 WinIsProcessInJob + CreateProcessW(CREATE_BREAKAWAY_FROM_JOB) 自脱离机制，旧版 3.0.8–3.0.11 点击「手动打开安装向导」升至 3.0.12 时不会被作业对象连带中止（升至 3.0.12 后即可全程一键无痛热升级）。\n\n### 🔧 问题修复与核验\n- 根治点击左下角「无痛一键热升级」后仍停留在原版本的头号根因：移除 update_downloader.py 启动 powershell.exe 时与 CREATE_NO_WINDOW 冲突的 DETACHED_PROCESS 标志（此前会导致 PowerShell 瞬间以 rc=0 空跑退出、一行升级脚本未执行）。\n- 修复主控台 KILL_ON_JOB_CLOSE 作业对象在停服时连带秒杀升级脚本与安装程序的问题，新增 CREATE_BREAKAWAY_FROM_JOB 脱离并在回复 HTTP 200 后主动优雅退出主控台并释放 ControlPanelMutex。\n- 修复 WenRouMaoXian_Patch.iss / WenRouMaoXian.iss 静默安装 PrepareToInstall 互斥锁竞态与跨目录误拦（新增 /WENROU_PANEL_PID 精准停服、5 秒退出等待与静默轮询），并修复含空格安装路径 /DIR= 未加引号导致的截断问题。\n- 修复多控台页面标题与左上角版本徽章硬编码 3.0.8 问题，改为由 server.py 按 VERSION.txt 动态注入真实版本号。\n\n### 文件校验（SHA-256）\n```text\nea340b5d3fa02e956f7029e2381f7037bda8de6081c95abc089f2c35717cbe6e  WenRouMaoXian-3.0.12-Patch.exe\n615c599ec7d45e4208c06d5f11f1f6e7c06644a52e306be8eda5cf153e45031e  WenRouMaoXian-3.0.12-Setup.exe\n```\n",
+  "notes": "## 温柔冒险 3.0.13\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 问题修复与核验\n- 1. 在掉落与拾取面板新增「开启物品拾取」总开关（auto_pickup）并同步前后端状态，同时在 pickup_region_hook / motion_stability_hook 全拾取入口强制生效；2. 修复打怪与拾取并行时的距离误判死锁（收紧原地拾取判距至 48×36px，未贴近且未触发拾取时放行继续走近）；3. 优化 box_fast_attack 打怪逻辑：增加目标粘性（24px 滞回防左右摇摆）、群怪转向密度优先、远距离掉落（>72px）不打断攻击范围内近身出手，以及面向转向 sample_seq 0.35s 超时防卡死，并补充完整回归测试。\n- 根因定位：1. 掉落与拾取面板此前仅有指定掉落筛选开关与框选范围限制，缺少直接控制是否拾取物品的总开关，且当 auto_pickup 关闭时部分指定拾取/扫图入口未统一拦截；2. 同时开启打怪与拾取时，motion_stability_hook._r3_run_selected_pickup 误用 128–160px 搜索半径（pickup_radius）触发原地停步拾取并直接返回 True，导致角色在距掉落物 50–160px 处既停走不靠近捡取、又拦截攻击逻辑；3. box_fast_attack 在远距离掉落激活时无条件让位打断近身攻击，且缺少目标粘性与面向转向帧序超时兜底。\n\n### 文件校验（SHA-256）\n```text\nf505a8f945084a42021662449cc19a82f2fbeb236ea5f88d37b011f99e526647  WenRouMaoXian-3.0.13-Patch.exe\nc6eabd2010e5e20ffeb567ffe30c0c402695303c20efdfd4406333604deb7495  WenRouMaoXian-3.0.13-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.12-Patch.exe",
-    "size": 4033107,
-    "sha256": "ea340b5d3fa02e956f7029e2381f7037bda8de6081c95abc089f2c35717cbe6e",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.12/WenRouMaoXian-3.0.12-Patch.exe",
+    "name": "WenRouMaoXian-3.0.13-Patch.exe",
+    "size": 4039822,
+    "sha256": "f505a8f945084a42021662449cc19a82f2fbeb236ea5f88d37b011f99e526647",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.13/WenRouMaoXian-3.0.13-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.12-Setup.exe",
-    "size": 21824550,
-    "sha256": "615c599ec7d45e4208c06d5f11f1f6e7c06644a52e306be8eda5cf153e45031e",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.12/WenRouMaoXian-3.0.12-Setup.exe",
+    "name": "WenRouMaoXian-3.0.13-Setup.exe",
+    "size": 21836274,
+    "sha256": "c6eabd2010e5e20ffeb567ffe30c0c402695303c20efdfd4406333604deb7495",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.13/WenRouMaoXian-3.0.13-Setup.exe",
     "mirror_urls": []
   }
 }
