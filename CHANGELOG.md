@@ -7,6 +7,11 @@
 - v3.0.2
 - v3.0.1
 
+## v3.0.12 (2026-12-28)
+
+- **彻底修复「无痛一键热升级后仍为原版本」的 5 处连锁根因**：移除 `DETACHED_PROCESS` 导致的 PowerShell 空跑退出；补齐 `CREATE_BREAKAWAY_FROM_JOB` 与安装包自脱离防 Job Object 连带秒杀；修复 `PrepareToInstall` 互斥锁竞态与含空格 `/DIR=` 传参截断；修复页面标题与版本徽章硬编码 `3.0.8` 问题。
+- **发行说明**：安装包与 SHA-256 校验值见 [Releases · v3.0.12](https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.12)。
+
 ## v3.0.11 (2026-12-28)
 
 - **2026-12-28 新客户端 `0.0.0.57`（`3c32d559...`）全量偏移与 UIText 适配**：适配世界/UI/角色偏移与非对齐 IL2CPP C 字符串，内置增量补丁偏移种子无感同步（全量包与增量包均免手工覆盖即刻生效）。
