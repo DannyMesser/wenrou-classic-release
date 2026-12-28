@@ -1,29 +1,35 @@
 {
   "schema": 1,
-  "version": "3.0.10",
-  "tag": "v3.0.10",
-  "name": "温柔冒险 v3.0.10",
-  "published_at": "2026-12-28T04:40:49+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.10",
+  "version": "3.0.11",
+  "tag": "v3.0.11",
+  "name": "温柔冒险 v3.0.11",
+  "published_at": "2026-12-28T16:30:49+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.11",
   "min_patch_from": "3.0.0",
-  "features": [],
-  "fixes": [
-    "在 multi_potion_router_hook.py 中新增 _is_beginner_fast_retreat_authorized() 门控，仅在 1-21 自动升级或 SOLO_LIFECYCLE 激活时允许触发低血自动回城，非激活状态下拦截回城并清理遗留的 low_hp_no_potion 信号，同时在 tests/test_classic_kpq_free_and_starter_1to21.py 补充对应回归用例。",
-    "根因定位：dev_modules/multi_potion_router_hook.py 中的 _maybe_beginner_fast_retreat() 未校验 1-21 自动升级或 SOLO_LIFECYCLE 是否激活，导致 Lv<21 角色在射手村训练场1(104040000) 框选打怪时，一旦绑定红药余量为 0 且 HP<50%，即被强制触发跨图导航前往射手村(100000000)并绕过框选区限制。"
+  "features": [
+    "适配 2026-12-28 新版客户端 0.0.0.57（build_id=3c32d559...）全量世界/UI/角色偏移、UIStatusBar(+544)/MyUser(+560) 与 PE 四项唯一匹配晋升（17/17 只读核验通过）。",
+    "新增 dev_modules/offset_*_seed.json 增量种子与启动期无感合并机制（sync_dev_offset_seeds），3.8 MB 增量补丁包与全量包均可自动同步最新偏移且保留本地自扫档案。",
+    "增强 1→21 级双号组队全链路零人工自动化：自动探测 UIKeyConfig 91 键位、53 线组队搜索/邀请弹窗（UIFadeYesNo）识别与 45 秒跨图停滞自动恢复。"
   ],
-  "notes": "## 温柔冒险 3.0.10\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 问题修复与核验\n- 在 multi_potion_router_hook.py 中新增 _is_beginner_fast_retreat_authorized() 门控，仅在 1-21 自动升级或 SOLO_LIFECYCLE 激活时允许触发低血自动回城，非激活状态下拦截回城并清理遗留的 low_hp_no_potion 信号，同时在 tests/test_classic_kpq_free_and_starter_1to21.py 补充对应回归用例。\n- 根因定位：dev_modules/multi_potion_router_hook.py 中的 _maybe_beginner_fast_retreat() 未校验 1-21 自动升级或 SOLO_LIFECYCLE 是否激活，导致 Lv<21 角色在射手村训练场1(104040000) 框选打怪时，一旦绑定红药余量为 0 且 HP<50%，即被强制触发跨图导航前往射手村(100000000)并绕过框选区限制。\n\n### 文件校验（SHA-256）\n```text\nc73b10eb86fd965d99a06dd575fa6ab0a6f0d04e082848c6e49b2a80408eae27  WenRouMaoXian-3.0.10-Patch.exe\nb7d1c6e33c18fe0497dca2f2d16f3572d99d141a96f478f7e0cb84359ff39a29  WenRouMaoXian-3.0.10-Setup.exe\n```\n",
+  "fixes": [
+    "修复 0.0.0.57 客户端 IL2CPP 非 8 字节对齐 C 字符串导致 UnityEngine.UI.Text 读空（ui_layout_dma_reader.py），全面恢复自动加技能点（UISkill）、自动绑技能与组队搜索页签文字识别。",
+    "修复 V3 启动器下载补丁期间被 crash_recovery_hook 盲补点误触「取消更新」导致循环重启的问题。",
+    "自动买药金币门槛统一锁死 >= 200,000（20 万金币），彻底消除低金币角色反复跑商店的问题。",
+    "优化 1→21 新手默认练级路线：Lv.10–16 默认改为 1 跳直达的射手村东部小山（100010000）并自动排除顶部 y<-420 飘飘猪高危窄台（保留 92%+ 刷怪区）；无药水时自动启用 >=65% 安全血线撤退，并保留纯智法师远程攻击键（home）防降级近战。"
+  ],
+  "notes": "## 温柔冒险 3.0.11\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### ✨ 新版本特性\n- 适配 2026-12-28 新版客户端 0.0.0.57（build_id=3c32d559...）全量世界/UI/角色偏移、UIStatusBar(+544)/MyUser(+560) 与 PE 四项唯一匹配晋升（17/17 只读核验通过）。\n- 新增 dev_modules/offset_*_seed.json 增量种子与启动期无感合并机制（sync_dev_offset_seeds），3.8 MB 增量补丁包与全量包均可自动同步最新偏移且保留本地自扫档案。\n- 增强 1→21 级双号组队全链路零人工自动化：自动探测 UIKeyConfig 91 键位、53 线组队搜索/邀请弹窗（UIFadeYesNo）识别与 45 秒跨图停滞自动恢复。\n\n### 🔧 问题修复与核验\n- 修复 0.0.0.57 客户端 IL2CPP 非 8 字节对齐 C 字符串导致 UnityEngine.UI.Text 读空（ui_layout_dma_reader.py），全面恢复自动加技能点（UISkill）、自动绑技能与组队搜索页签文字识别。\n- 修复 V3 启动器下载补丁期间被 crash_recovery_hook 盲补点误触「取消更新」导致循环重启的问题。\n- 自动买药金币门槛统一锁死 >= 200,000（20 万金币），彻底消除低金币角色反复跑商店的问题。\n- 优化 1→21 新手默认练级路线：Lv.10–16 默认改为 1 跳直达的射手村东部小山（100010000）并自动排除顶部 y<-420 飘飘猪高危窄台（保留 92%+ 刷怪区）；无药水时自动启用 >=65% 安全血线撤退，并保留纯智法师远程攻击键（home）防降级近战。\n\n### 文件校验（SHA-256）\n```text\n22667fa7c44ce013c0a4d6009186344a49f1e3a139f17a3bfab1a1350062b923  WenRouMaoXian-3.0.11-Patch.exe\n32938c1a06c72ec7758bd97725d6b4cede58f85b681aacd87fcd9d331936e18d  WenRouMaoXian-3.0.11-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.10-Patch.exe",
-    "size": 4012389,
-    "sha256": "c73b10eb86fd965d99a06dd575fa6ab0a6f0d04e082848c6e49b2a80408eae27",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.10/WenRouMaoXian-3.0.10-Patch.exe",
+    "name": "WenRouMaoXian-3.0.11-Patch.exe",
+    "size": 4027898,
+    "sha256": "22667fa7c44ce013c0a4d6009186344a49f1e3a139f17a3bfab1a1350062b923",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.11/WenRouMaoXian-3.0.11-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.10-Setup.exe",
-    "size": 21794965,
-    "sha256": "b7d1c6e33c18fe0497dca2f2d16f3572d99d141a96f478f7e0cb84359ff39a29",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.10/WenRouMaoXian-3.0.10-Setup.exe",
+    "name": "WenRouMaoXian-3.0.11-Setup.exe",
+    "size": 21816467,
+    "sha256": "32938c1a06c72ec7758bd97725d6b4cede58f85b681aacd87fcd9d331936e18d",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.11/WenRouMaoXian-3.0.11-Setup.exe",
     "mirror_urls": []
   }
 }
