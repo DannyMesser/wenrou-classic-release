@@ -1,9 +1,22 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.0.15**（界面显示：`温柔冒险 3.0.15`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.15-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.15-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.0.16**（界面显示：`温柔冒险 3.0.16`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.16-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.16-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
+
+## v3.0.16 (2026-12-29)
+
+### 3.0.1 幻象（Illusion）测谎全自动检测点击闭环上线 + 多机「测谎统计」大盘移植
+
+- **`[通用底层]` 接入 `UIAntiMacroIllusion` 全自动检测、精确按钮坐标投影与点击通过闭环（`dev_modules/anti_macro_illusion.py`、`dev_modules/anti_macro_illusion_hook.py`、`app.py`）**：
+  - 通过 3.0.1 `GameAssembly.dll` 渲染链分析实证：`UIAntiMacroIllusion` 经 `b64a6357` (`0x35C2CB0` → `0x72F1B0`) 将 `data0`（`+0xE0`）中 `decode_f0cb_byte(key, [0x20])` 解码出的 `0..9` 直接光栅化为屏幕运动数字，并将同一个 `data0` 的 `[0x38]` `int[]` 解码填充至底部 5 个选项按钮文本（`Text[] @ 0xC0`）；
+  - 实现 `TransformHierarchy`（`TRS[48B]` 严格 `+0/+16/+32` 合成）从 root 到 leaf 的世界坐标与 ScreenSpace-Overlay / Camera 像素投影，结合 `UnityScreenReader` 缩放偏移算出目标数字按钮的精确屏幕点击中心；
+  - 新增双点非侵入 Hook `install_anti_macro_illusion_hook`：倒计时/切轮期间（`float_f4 > 0` / `flag_115 != 0` / `m_Interactable == False`）安全暂停等待，就绪解锁后随机延迟 `0.45–0.85s` 平滑移动并点击匹配选项（含超时重试与多轮幂等防连点），结束后自动恢复挂机；同步兼容 `UIAntiMacroGuideIllusion` 引导说明窗；
+  - 补充完整投影、状态机与闭环模拟测试（`tests/test_anti_macro_illusion.py` 8/8 通过，`app.py --selfcheck` 40 hooks 全通过）。
+- **`[通用底层]` 新增跨实例多机「测谎统计」大盘与后端聚合接口（`control_panel/anti_macro_analytics.py`、`control_panel/server.py`、`control_panel/panel.html`、`dev_modules/wenrou_gi_shell_js_p2.py`）**：
+  - 移植并适配三源融合统计引擎（`anti_macro_ai_records.jsonl` + 全实例 `anti-macro.jsonl` 过滤 `anti_macro_move` 洪水及 `.1` 轮转 + `anti-macro-forensics.jsonl`），支持 `mode 0–5` 与 `illusion` 分类、角色名映射及 `GM_ROOM` 唯一失败胜率口径；
+  - 新增 `GET /api/watchdog/anti-macro-analytics` 接口，在多控台顶部工具栏新增「🛡 测谎统计」宽屏大盘弹窗（KPI 卡片、日/时/星期堆叠图、Mode/地图/错误分布、机台汇总、可展开明细与抓拍预览、CSV 导出），并在单机测谎子页面嵌入快捷入口。
 
 ## v3.0.15 (2026-12-29)
 

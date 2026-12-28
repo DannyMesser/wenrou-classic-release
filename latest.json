@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "version": "3.0.15",
-  "tag": "v3.0.15",
-  "name": "温柔冒险 v3.0.15",
-  "published_at": "2026-12-29T01:17:00+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.15",
+  "version": "3.0.16",
+  "tag": "v3.0.16",
+  "name": "温柔冒险 v3.0.16",
+  "published_at": "2026-12-29T02:32:00+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.16",
   "min_patch_from": "3.0.0",
-  "features": [],
-  "fixes": [
-    "1. 修复 488B 倒计时区间（raw=1..79 / decoded=-149..-71）偏移扫描边界漏洞：将 anti_macro_offset_scanner.py 候选范围与 anti_macro_release_guard.py 异常取证阈值统一放宽至 -155，避免跳过真实 +0x14 槽位而被 +0x10 劫持。",
-    "2. 完成 488B/496B 仿射矩阵 M / b / mode 0–5 对偶性、index_state 解码及 Illusion f0cb 全部 7 个 getter 的机器码反汇编与数学边界核查。"
+  "features": [
+    "新增 3.0.1 幻象（UIAntiMacroIllusion）测谎全自动检测、按钮精确坐标投影与点击通过闭环（含倒计时/切轮等待与防连点幂等保护）。",
+    "新增多控台「🛡 测谎统计」大盘与 GET /api/watchdog/anti-macro-analytics 聚合接口（三源日志融合、Mode 0–5 与 Illusion 分布、机台/角色统计、抓拍截图预览与 CSV 导出）。"
   ],
-  "notes": "## 温柔冒险 3.0.15\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 问题修复与核验\n- 修复 488B 倒计时区间（`decoded ∈ [-149, -71]`）偏移扫描边界漏洞：将 `anti_macro_offset_scanner.py` 候选范围与 `anti_macro_release_guard.py` 异常取证阈值统一放宽至 `-155`，并补充 `test_488_countdown_minus149_keeps_slot_14_over_zero_slot_10` 回归验证；\n- 完成 488B/496B 仿射矩阵 `M`、平移 `b`、`mode 0–5` 正逆映射及 `index_state` 机器码反汇编全量数学核查。\n\n### 文件校验（SHA-256）\n```text\n38ab500f59c9f47bb299de55ff864a14306c6a840153e98e2f384b2a6837b098  WenRouMaoXian-3.0.15-Patch.exe\n603a86d772e116f702970a684d356bb8daac35634ee614a31d7d2d01a9aaaf66  WenRouMaoXian-3.0.15-Setup.exe\n```\n",
+  "fixes": [],
+  "notes": "## 温柔冒险 3.0.16\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### ✨ 新增功能\n- **幻象（Illusion）测谎全自动识别与点击通过闭环**：\n  - 直接从渲染链路与 `data0`（`+0xE0`）解码目标数字与 5 个按钮选项文本，沿 `TransformHierarchy`（`TRS[48B]`）实时计算目标数字按钮的精确屏幕中心像素坐标；\n  - 在 5 秒倒计时与切轮过渡期间自动安全暂停等待，就绪解锁后随机延迟 `0.45–0.85s` 平滑移动并点击对应数字按钮，结束后自动恢复挂机（同步兼容 `UIAntiMacroGuideIllusion`）。\n- **多机「🛡 测谎统计」大盘**：\n  - 新增 `GET /api/watchdog/anti-macro-analytics` 与多控台顶部「🛡 测谎统计」宽屏弹窗（同步在单机测谎子页面嵌入快捷入口），支持三源融合统计、Mode 0–5 与幻象分类、日/24h/星期柱图、地图/错误分布、抓拍截图预览与 CSV 导出。\n\n### 文件校验（SHA-256）\n```text\n810bdeae602d5280063b7607aeb6eb2f8cef89c2ae7c23eca6770e2bf66262f2  WenRouMaoXian-3.0.16-Patch.exe\n1e7b4336f43b6dee248e413d1decaa760f19c0bca89e16c44cafbaabbc6cd583  WenRouMaoXian-3.0.16-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.15-Patch.exe",
-    "size": 4040867,
-    "sha256": "38ab500f59c9f47bb299de55ff864a14306c6a840153e98e2f384b2a6837b098",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.15/WenRouMaoXian-3.0.15-Patch.exe",
+    "name": "WenRouMaoXian-3.0.16-Patch.exe",
+    "size": 4061095,
+    "sha256": "810bdeae602d5280063b7607aeb6eb2f8cef89c2ae7c23eca6770e2bf66262f2",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.16/WenRouMaoXian-3.0.16-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.15-Setup.exe",
-    "size": 21838313,
-    "sha256": "603a86d772e116f702970a684d356bb8daac35634ee614a31d7d2d01a9aaaf66",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.15/WenRouMaoXian-3.0.15-Setup.exe",
+    "name": "WenRouMaoXian-3.0.16-Setup.exe",
+    "size": 21878475,
+    "sha256": "1e7b4336f43b6dee248e413d1decaa760f19c0bca89e16c44cafbaabbc6cd583",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.16/WenRouMaoXian-3.0.16-Setup.exe",
     "mirror_urls": []
   }
 }
