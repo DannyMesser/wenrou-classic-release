@@ -1,29 +1,32 @@
 {
   "schema": 1,
-  "version": "3.0.16",
-  "tag": "v3.0.16",
-  "name": "温柔冒险 v3.0.16",
-  "published_at": "2026-12-29T02:32:00+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.16",
+  "version": "3.0.17",
+  "tag": "v3.0.17",
+  "name": "温柔冒险 v3.0.17",
+  "published_at": "2026-12-29T02:47:06+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.17",
   "min_patch_from": "3.0.0",
   "features": [
-    "新增 3.0.1 幻象（UIAntiMacroIllusion）测谎全自动检测、按钮精确坐标投影与点击通过闭环（含倒计时/切轮等待与防连点幂等保护）。",
-    "新增多控台「🛡 测谎统计」大盘与 GET /api/watchdog/anti-macro-analytics 聚合接口（三源日志融合、Mode 0–5 与 Illusion 分布、机台/角色统计、抓拍截图预览与 CSV 导出）。"
+    "冷启动自动拉起游戏启动器（crash_cold_start_auto_launch），VM 冷开机或先开温柔冒险再进桌面均可零人工拉起游戏并自动布防崩端自愈。",
+    "经典 1→30 组队支持 2–6 人逗号/分号名单与 25s→180s 自适应邀请退避。"
   ],
-  "fixes": [],
-  "notes": "## 温柔冒险 3.0.16\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### ✨ 新增功能\n- **幻象（Illusion）测谎全自动识别与点击通过闭环**：\n  - 直接从渲染链路与 `data0`（`+0xE0`）解码目标数字与 5 个按钮选项文本，沿 `TransformHierarchy`（`TRS[48B]`）实时计算目标数字按钮的精确屏幕中心像素坐标；\n  - 在 5 秒倒计时与切轮过渡期间自动安全暂停等待，就绪解锁后随机延迟 `0.45–0.85s` 平滑移动并点击对应数字按钮，结束后自动恢复挂机（同步兼容 `UIAntiMacroGuideIllusion`）。\n- **多机「🛡 测谎统计」大盘**：\n  - 新增 `GET /api/watchdog/anti-macro-analytics` 与多控台顶部「🛡 测谎统计」宽屏弹窗（同步在单机测谎子页面嵌入快捷入口），支持三源融合统计、Mode 0–5 与幻象分类、日/24h/星期柱图、地图/错误分布、抓拍截图预览与 CSV 导出。\n\n### 文件校验（SHA-256）\n```text\n810bdeae602d5280063b7607aeb6eb2f8cef89c2ae7c23eca6770e2bf66262f2  WenRouMaoXian-3.0.16-Patch.exe\n1e7b4336f43b6dee248e413d1decaa760f19c0bca89e16c44cafbaabbc6cd583  WenRouMaoXian-3.0.16-Setup.exe\n```\n",
+  "fixes": [
+    "修复金银岛中巴 / NPC 对话 /LayerList/UIButton 选项文本被误过滤及单选确认键缺失，8 级一转可直达魔法密林完成汉斯转职。",
+    "修复启动期 job_id 未就绪短暂误判转职、滞留新手 UISkill 弹窗未关闭及一转赶路高血线来回折返问题。"
+  ],
+  "notes": "## 温柔冒险 3.0.17\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### ✨ 零人工全自动 1→30 冲级与无人值守自愈加固\n- **冷启动自动拉起游戏启动器**：新增 `crash_cold_start_auto_launch`（默认开启），修复 VM 冷开机或先开温柔冒险再进桌面时因 `_seen_game_alive=False` 永停 `game_missing` 的问题；开启自动冲级时自动布防崩端自愈与宿主机启动器拉起。\n- **修复金银岛中巴 / NPC `/LayerList/UIButton` 选项列表被误滤与确认键缺失**：补齐 `/layerlist/` 非系统按钮例外与选项高亮后的 `next_btn`（`下一步`/`下项`）确认，解决 8 级一转坐中巴误点首项「明珠港」问题。\n- **2–6 人经典组队与 1→30 冲级全链路加固**：队长 `party_partner_name` 支持逗号/分号多人名单与 `25s→50s→100s→180s` 自适应退避；修复启动期 `job_id` 竞态误判转职；自动关闭滞留超 25s 的新手 `UISkill` 弹窗；一转赶路低血退避线钳位至 `min(rest_hp_pct, 42%)` 消除明珠港来回折返。\n\n### 文件校验（SHA-256）\n```text\nd2ca0a99a47de209d7f735aa5457520ae54d0ab18891ea22c3478aeaa2ee8d20  WenRouMaoXian-3.0.17-Patch.exe\ncd22ddec62525c239a81dcd4efcf0f1992cf2657a50fec61a660d70268bf0d43  WenRouMaoXian-3.0.17-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.16-Patch.exe",
-    "size": 4061095,
-    "sha256": "810bdeae602d5280063b7607aeb6eb2f8cef89c2ae7c23eca6770e2bf66262f2",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.16/WenRouMaoXian-3.0.16-Patch.exe",
+    "name": "WenRouMaoXian-3.0.17-Patch.exe",
+    "size": 4061816,
+    "sha256": "d2ca0a99a47de209d7f735aa5457520ae54d0ab18891ea22c3478aeaa2ee8d20",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.17/WenRouMaoXian-3.0.17-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.16-Setup.exe",
-    "size": 21878475,
-    "sha256": "1e7b4336f43b6dee248e413d1decaa760f19c0bca89e16c44cafbaabbc6cd583",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.16/WenRouMaoXian-3.0.16-Setup.exe",
+    "name": "WenRouMaoXian-3.0.17-Setup.exe",
+    "size": 21879606,
+    "sha256": "cd22ddec62525c239a81dcd4efcf0f1992cf2657a50fec61a660d70268bf0d43",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.17/WenRouMaoXian-3.0.17-Setup.exe",
     "mirror_urls": []
   }
 }

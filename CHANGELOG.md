@@ -1,9 +1,24 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.0.16**（界面显示：`温柔冒险 3.0.16`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.16-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.16-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.0.17**（界面显示：`温柔冒险 3.0.17`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.17-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.17-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
+
+## v3.0.17 (2026-12-29)
+
+### 零人工全自动 1→30 冲级与无人值守自愈加固（冷启动拉起 / 中巴选项识别 / 2–6 人组队）
+
+- **`[崩端与无人值守自愈]` 支持冷启动未见游戏自动拉起启动器（`dev_modules/crash_recovery_hook.py`、`dev_modules/classic_leveling_runner.py`）**：
+  - 修复此前 `_seen_game_alive == False` 死门禁导致“VM 冷开机/先开温柔冒险再进桌面”时永远停在 `game_missing` 而不自动拉起游戏的问题；新增 `crash_cold_start_auto_launch`（默认开启），DMA 在线超过宽限期未见游戏即自动触发 `auto_launch_launcher_recovery`（仍受重试上限与冷却保护）；
+  - `classic_leveling_runner.py` 开启自动冲级（`auto_run=True`）时自动布防 `crash_recovery_enabled` / `crash_cold_start_auto_launch` / `host_auto_launch_launcher_on_missing`。
+- **`[NPC 对话与金银岛中巴]` 修复 `/LayerList/UIButton` 选项列表被误滤与单选确认键缺失（`dev_modules/ui_layout_dma_reader.py`、`dev_modules/npc_shop_actions.py`）**：
+  - 修复 `_NPC_DLG_BTN_PARENT_TOKENS` 中的 `"uibutton"` 将 `UIUtilDialogEx(Clone)/.../LayerList/UIButton(...)/UIText` 全部选项文本过滤掉、导致金银岛中巴误点默认首项「明珠港」的 BUG；补齐 `/layerlist/` 非系统按钮例外；
+  - 选项高亮后单点未翻页时补全 `next_btn`（`下一步`）确认，NPC 通用按钮词库补全 `下项`；实机验收 8 级新手从射手村坐中巴直达魔法密林完成汉斯一转魔法师。
+- **`[自动冲级与 2–6 人经典组队]` 多人组队自适应退避、启动竞态与一转赶路防折返（`dev_modules/starter_leveling_1to21.py`、`dev_modules/classic_leveling_runner.py`、`dev_modules/npc_shop_actions.py`）**：
+  - 队长 `party_partner_name` 支持逗号/分号分隔 2–6 人名单（长度放宽至 160 字符），队员未全员到齐时按 `25s→50s→100s→180s` 自适应退避；跳过彩虹岛/Lv.8 以下无效组队弹窗扫描；
+  - 修复启动期 `_wm_party_inventory_ctrl` 未挂载前短暂误判已转职角色去跑魔法图书馆的竞态；
+  - 滞留超过 25s 的新手教程 `UISkill(Clone)` 窗口自动关闭；一转赶路低血退避线钳位至 `min(rest_hp_pct, 42%)`，消除明珠港 ↔ 明珠港郊外反复折返循环。
 
 ## v3.0.16 (2026-12-29)
 
