@@ -1,9 +1,22 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.0.18**（界面显示：`温柔冒险 3.0.18`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.18-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.18-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.0.19**（界面显示：`温柔冒险 3.0.19`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.19-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.19-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
+
+## v3.0.19 (2026-12-29)
+
+### 修复 `UIStatusBar(Clone)` 误触发滞留属性窗关闭与 Moonlight `SDL_app` 截图黑屏锁死
+
+- **`[自动冲级与 UI 自愈]` 紧急修复 `UIStatusBar(Clone)` 子串误匹配导致定时反复切换「角色属性」窗的 BUG（`dev_modules/classic_leveling_runner.py`）**：
+  - 修复 `"uistat"` 子串命中常驻底部血条栏 `UIStatusBar(Clone)` 导致每 25 秒误按 `s` 键反复开关角色属性窗的问题；新增 `_matches_stray_panel_name()` 精确窗口名匹配（彻底隔离 `UIStatusBar` / `UIStatusBar_Test`）；
+  - 关闭真实滞留的 `UIStat(Clone)` / `UISkill(Clone)` 面板时，优先读取 DMA `BtClose` / `ButtonClose` 节点精准点击关闭（免疫自定义键位与展开详情页干扰），未命中节点时再回退按键。
+- **`[多机截屏与录像]` 修复 Moonlight 启动期缓存 `1280×600` Qt 窗导致永久黑屏锁死（`dev_modules/kvm_rig_screenshot.py`）**：
+  - 新增 `_is_sdl_app_hwnd()` 类名校验，禁止 `_MOONLIGHT_HWND_CACHE` 缓存非 `SDL_app` 启动窗，确保 `SDL_app` 视频流就绪后首帧即自动切换为 `1366×768` 彩色画面。
+- **`[经典 1→30 组队与法师续航]` `UIPartyHP` 队员快速判定与 Lv.12+ 无蓝药续航调优（`dev_modules/npc_shop_actions.py`、`dev_modules/starter_leveling_1to21.py`）**：
+  - 队员侧检测到 `UIPartyHP(Clone)` 已活跃时直接返回 `already_in_party=True`，消除入队后无效扫描刷屏；
+  - Lv.10–21 无红药法师安全撤退血线下限调优至 `70%`、Lv.12+（`max_mp >= 350`）无蓝药回蓝恢复线调优至 `50%`，实测零阵亡且显著降低短程往返频次。
 
 ## v3.0.18 (2026-12-29)
 

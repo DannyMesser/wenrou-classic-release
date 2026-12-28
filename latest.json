@@ -1,32 +1,32 @@
 {
   "schema": 1,
-  "version": "3.0.18",
-  "tag": "v3.0.18",
-  "name": "温柔冒险 v3.0.18",
-  "published_at": "2026-12-29T03:03:00+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.18",
+  "version": "3.0.19",
+  "tag": "v3.0.19",
+  "name": "温柔冒险 v3.0.19",
+  "published_at": "2026-12-29T03:17:08+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.19",
   "min_patch_from": "3.0.0",
   "features": [
-    "Inno Setup 安装与补丁升级自动开启 SetupLogging 诊断并留存安装失败摘要（seamless_upgrade_status.json + %TEMP% 安装日志），失败时前端明确提示报错与日志路径而非无反应。",
-    "支持管理员目录或 UAC 受限环境的 ShellExecuteW(\"runas\") 自动提权兜底、便携/系统 Python 目录兼容及不依赖 WMI 的 .NET + taskkill 停进程兜底。"
+    "关闭滞留 UIStat/UISkill 面板优先采用 DMA BtClose 节点精准点击，Lv.12+ 无蓝药法师回蓝线调优至 50%。"
   ],
   "fixes": [
-    "修复 Inno Setup InitializeSetup 自脱离 Job 时的 4 重隐患：未清零 STARTUPINFO 导致向导可能被隐藏、QuoteArgIfNeeded 末尾反斜杠吞参数、非控台双击误返回 False(1) 以及 StopTargetDirProcesses 内嵌 PowerShell 缺括号误匹配非目标 python.exe。",
-    "新增 _release_kill_on_close_job 清除嵌套 Job 秒杀限制、放行 /api/app-update/check 与 download-status 过期 Cookie 消除重启后 CSRF 403 假超时，并补齐前端三颗更新按钮异常捕获与 120s 轮询超时。"
+    "修复 UIStatusBar(Clone) 子串误匹配导致每 25 秒误按 s 键反复弹出「角色属性」窗的问题。",
+    "修复 Moonlight 启动期缓存 1280×600 Qt 窗导致截屏/录像永久黑屏锁死，确保 SDL_app 就绪后立即恢复全彩画面。",
+    "修复经典组队队员已入队（UIPartyHP 活跃）仍持续扫描邀请弹窗日志刷屏。"
   ],
-  "notes": "## 温柔冒险 3.0.18\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🔧 彻底根治「检测下载正常但安装失败 / 无反应」跨机升级故障\n- **Inno Setup 自脱离 Job Object 全链路修复（`Patch` + `Full`）**：修复未清零 `TWinStartupInfo` 导致向导隐藏、`QuoteArgIfNeeded` 末尾反斜杠转义吞 `/WENROU_DETACHED=1`、普通桌面双击误脱离返回 `False`、以及 `StopTargetDirProcesses` 内嵌 PowerShell 括号漏写导致误匹配非目标 `python.exe` 的问题；新增不依赖 WMI 的 `.NET` + `taskkill` 兜底及 `SetupLogging=yes`。\n- **嵌套 Job 秒杀与 UAC 提权兜底**：退出前调用 `_release_kill_on_close_job()` 主动清除 `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`；`launch_ready_installer` 与无感脚本统一传递 `/DIR`、`/WENROU_DETACHED=1`、`/WENROU_PANEL_PID`、`/LOG`，目标目录不可写或触发 `WinError 740` 时自动走 `ShellExecuteW(\"runas\")` 提权。\n- **热升级重启后 CSRF 403 假超时与前端错误处理**：对 `GET /api/app-update/check` 与 `/download-status` 放行旧版 `wm_session_token` Cookie 并即时下发新 Cookie 消除 55 秒假超时；无感助手写入 `seamless_upgrade_status.json`，前端延长轮询至 `120s` 并在失败时展示具体错误与日志路径。\n\n### 文件校验（SHA-256）\n```text\n4891a6767cfcd145490c10c150da7184079dc8eb85d8571bf4c30ab7feb5cf9b  WenRouMaoXian-3.0.18-Patch.exe\nd358ba9b880bf9a32fb2993b86e76f71fd004aaa814d70a8ba7ece8c0385278a  WenRouMaoXian-3.0.18-Setup.exe\n```\n",
+  "notes": "## 温柔冒险 3.0.19\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🛠 重要修复与稳定性优化\n- **修复 `UIStatusBar(Clone)` 子串误匹配导致定时反复切换「角色属性」窗**：新增 `_matches_stray_panel_name()` 精确窗口名匹配彻底隔离底部血条栏，并在关闭真实滞留的 `UIStat`/`UISkill` 面板时优先读取 DMA `BtClose` 节点精准点击关闭。\n- **修复 Moonlight 启动期缓存 `1280×600` Qt 窗导致截屏/录像永久黑屏锁死**：`_MOONLIGHT_HWND_CACHE` 新增 `_is_sdl_app_hwnd()` 类名校验，确保 `SDL_app` 视频流就绪后立即恢复 `1366×768` 彩色画面。\n- **经典 1→30 组队与法师续航加固**：队员侧检测到 `UIPartyHP(Clone)` 已活跃时快速返回已入队，消除入队后刷屏扫描；Lv.10–21 无红药法师安全撤退血线下限调优至 `70%`、Lv.12+ 无蓝药回蓝恢复线调优至 `50%`。\n\n### 文件校验（SHA-256）\n```text\n36b671d8ea506effdbbbba481473e58462a5f48b3bcc92d4f675b95708e21b7d  WenRouMaoXian-3.0.19-Patch.exe\ne6ca3402375fecd34cf698b72919a6fb30e0b3bd3e9ee284b78e6651bb74654a  WenRouMaoXian-3.0.19-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.18-Patch.exe",
-    "size": 4068966,
-    "sha256": "4891a6767cfcd145490c10c150da7184079dc8eb85d8571bf4c30ab7feb5cf9b",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.18/WenRouMaoXian-3.0.18-Patch.exe",
+    "name": "WenRouMaoXian-3.0.19-Patch.exe",
+    "size": 4069869,
+    "sha256": "36b671d8ea506effdbbbba481473e58462a5f48b3bcc92d4f675b95708e21b7d",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.19/WenRouMaoXian-3.0.19-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.18-Setup.exe",
-    "size": 21894801,
-    "sha256": "d358ba9b880bf9a32fb2993b86e76f71fd004aaa814d70a8ba7ece8c0385278a",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.18/WenRouMaoXian-3.0.18-Setup.exe",
+    "name": "WenRouMaoXian-3.0.19-Setup.exe",
+    "size": 21896378,
+    "sha256": "e6ca3402375fecd34cf698b72919a6fb30e0b3bd3e9ee284b78e6651bb74654a",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.19/WenRouMaoXian-3.0.19-Setup.exe",
     "mirror_urls": []
   }
 }
