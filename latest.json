@@ -1,32 +1,34 @@
 {
   "schema": 1,
-  "version": "3.0.19",
-  "tag": "v3.0.19",
-  "name": "温柔冒险 v3.0.19",
-  "published_at": "2026-12-29T03:17:08+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.19",
+  "version": "3.0.21",
+  "tag": "v3.0.21",
+  "name": "温柔冒险 v3.0.21",
+  "published_at": "2026-12-29T19:01:05+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.21",
   "min_patch_from": "3.0.0",
   "features": [
-    "关闭滞留 UIStat/UISkill 面板优先采用 DMA BtClose 节点精准点击，Lv.12+ 无蓝药法师回蓝线调优至 50%。"
+    "Apple Graphite / Paper 双主题工作台重架构（9.3/10，74/74 WCAG AA 对比度全绿），默认隐藏未使用的底部悬浮胶囊。",
+    "多开控制面板（18900）全链路静默无窗启动（scripts/restart_panel_silent.ps1），不再弹出 Python 黑框控制台。",
+    "合入贫穷先卖再补给、Lv.10–21 微量补给、自动换装与优先拾取（含 pickup_priority_hook）等 27 项更新。"
   ],
   "fixes": [
-    "修复 UIStatusBar(Clone) 子串误匹配导致每 25 秒误按 s 键反复弹出「角色属性」窗的问题。",
-    "修复 Moonlight 启动期缓存 1280×600 Qt 窗导致截屏/录像永久黑屏锁死，确保 SDL_app 就绪后立即恢复全彩画面。",
-    "修复经典组队队员已入队（UIPartyHP 活跃）仍持续扫描邀请弹窗日志刷屏。"
+    "加固 AutomationTrace 双模块对象补丁、JSON 序列化兜底与 Windows 轮转撞锁旁路写入，消除正常 .jsonl 路径触发的 UI 假阳性告警。",
+    "修复日志抽屉缺失 occurred_at 本地时间戳与空行导致的顶部留白，收紧地图页约 80px 空带，统一打怪页 13/600 标签与状态胶囊。",
+    "修复跨图卡传送门上方下跳脱困、重连指数退避、ToolTip 遮挡过滤、Mage OOM 乒乓回城及 app.py 41 钩子自检。"
   ],
-  "notes": "## 温柔冒险 3.0.19\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### 🛠 重要修复与稳定性优化\n- **修复 `UIStatusBar(Clone)` 子串误匹配导致定时反复切换「角色属性」窗**：新增 `_matches_stray_panel_name()` 精确窗口名匹配彻底隔离底部血条栏，并在关闭真实滞留的 `UIStat`/`UISkill` 面板时优先读取 DMA `BtClose` 节点精准点击关闭。\n- **修复 Moonlight 启动期缓存 `1280×600` Qt 窗导致截屏/录像永久黑屏锁死**：`_MOONLIGHT_HWND_CACHE` 新增 `_is_sdl_app_hwnd()` 类名校验，确保 `SDL_app` 视频流就绪后立即恢复 `1366×768` 彩色画面。\n- **经典 1→30 组队与法师续航加固**：队员侧检测到 `UIPartyHP(Clone)` 已活跃时快速返回已入队，消除入队后刷屏扫描；Lv.10–21 无红药法师安全撤退血线下限调优至 `70%`、Lv.12+ 无蓝药回蓝恢复线调优至 `50%`。\n\n### 文件校验（SHA-256）\n```text\n36b671d8ea506effdbbbba481473e58462a5f48b3bcc92d4f675b95708e21b7d  WenRouMaoXian-3.0.19-Patch.exe\ne6ca3402375fecd34cf698b72919a6fb30e0b3bd3e9ee284b78e6651bb74654a  WenRouMaoXian-3.0.19-Setup.exe\n```\n",
+  "notes": "## 温柔冒险 3.0.21\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### Apple HIG 双主题工作台重架构（9.3/10）与静默无窗启动\n- **外层与全子页 Apple Graphite / Paper 重构**：单行 48px 顶栏（3 组 ≤6 项、唯一主按钮）、232px/64px/隐藏三态窄侧栏与 44px 底部区；底层连接参数收纳进「连接设置」Sheet；内嵌子页压平为 2 层壳（40px 吸顶标签栏 + 常驻数值状态条），双主题 74/74 WCAG AA ≥4.5:1，默认隐藏未使用的底部悬浮胶囊；日志抽屉默认隐藏 HTTP 200 轮询，补齐 `HH:MM:SS` 时间戳与顶部对齐。\n- **`18900` 多开控制面板全链路静默启动**：新增 `scripts/restart_panel_silent.ps1`，全部启动脚本与热升级重启分支默认通过 `pythonw.exe` + `Win32_ProcessStartup(ShowWindow=0)` + `Win32_Process.Create` 脱离 Job Object 静默拉起，不再弹出黑框控制台（保留 `--console` 调试开关）。\n\n### 重要修复与稳定性优化（含 v3.0.20 以来 27 项底层更新）\n- **路径诊断加固与假阳性消除**：`AutomationTrace` 双模块对象补丁、JSON 序列化兜底、Windows 轮转撞锁 `.pid<PID>.jsonl` 旁路写入；收紧前端 `sanitizeMapDiagnosticErrors()`，不再误报正常 `路径异常\\*.jsonl` 路径。\n- **经济闭环、药水路由与法师续航**：贫穷先卖再补给（`sell_before_restock_when_poor`）、Lv.10–21 微量补给、自动换装与优先拾取、防回城乒乓循环、OOM 近战兜底、重连指数退避、跨图下跳脱困、`ToolTip` 过滤与无头截屏回退。\n- **发布自检修复**：同步 `app.py` 钩子断言为 `41`（含 `pickup_priority_hook`），新增 `.gitattributes` 锁定 `results_ui/panel.html` 与 `device_center/center.html` 为 `LF`。\n\n### 文件校验（SHA-256）\n```text\n1386439416f329dc804906bc12602615e007775e76283ebecca7377a5d625db4  WenRouMaoXian-3.0.21-Patch.exe\ne57990070555a3a218967a0cc4d71b8818ee9d2c144a5da0710f3e9239c6e9e3  WenRouMaoXian-3.0.21-Setup.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.0.19-Patch.exe",
-    "size": 4069869,
-    "sha256": "36b671d8ea506effdbbbba481473e58462a5f48b3bcc92d4f675b95708e21b7d",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.19/WenRouMaoXian-3.0.19-Patch.exe",
+    "name": "WenRouMaoXian-3.0.21-Patch.exe",
+    "size": 4121083,
+    "sha256": "1386439416f329dc804906bc12602615e007775e76283ebecca7377a5d625db4",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.21/WenRouMaoXian-3.0.21-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.0.19-Setup.exe",
-    "size": 21896378,
-    "sha256": "e6ca3402375fecd34cf698b72919a6fb30e0b3bd3e9ee284b78e6651bb74654a",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.19/WenRouMaoXian-3.0.19-Setup.exe",
+    "name": "WenRouMaoXian-3.0.21-Setup.exe",
+    "size": 22060192,
+    "sha256": "e57990070555a3a218967a0cc4d71b8818ee9d2c144a5da0710f3e9239c6e9e3",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.21/WenRouMaoXian-3.0.21-Setup.exe",
     "mirror_urls": []
   }
 }
