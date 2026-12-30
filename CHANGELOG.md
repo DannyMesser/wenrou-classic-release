@@ -1,9 +1,18 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.0.21**（界面显示：`温柔冒险 3.0.19`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.19-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.19-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.1.0**（界面显示：`温柔冒险 3.0.19`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.19-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.19-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
+
+## v3.1.0 (2026-12-30)
+
+### `wenrou-v4` Rust 原生方案上线（仅分发全量 `Setup.exe`）
+
+- **随包原生动态库与 FFI 桥**：内置 `native/win64/wenrou_ffi.dll`（`526,848` B，39 个导出符号，纯 Release CRT 零外部依赖）与 `dev_modules/wenrou_v4_bridge.py`，优先加载随包 DLL（支持 `WENROU_V4_DLL` / `WENROU_V4_ASSETS_WRAI` 覆盖与旧路径/纯 Python 回退）；`kvm_fast_client.py`（`HLM_RUST_DMA=1`）与 `cross_map_travel_hook.py`（`HLM_RUST_ASSETS=1`）切换为优先调用 `wenrou-v4`。
+- **统一服务端与前端**：随包收录 `native/win64/wenrou-server.exe`（`1,732,096` B）、`web/` 模块化 SSE 前端（9 文件）与 `scripts/start_wenrou_silent.ps1`（`ShowWindow=0` 零弹窗）；安装器升级前安全关闭旧 `wenrou-server.exe`。
+- **灰测验证**：`rig-13` 实机灰测 100% 对账一致，`cargo test 130/130`、`clippy -D warnings` 0 警告、`canary_staging_verify 29/29`，稳态 WS `8.06 MB` / Priv `2.12 MB` / CPU `2.52%`。
+- **发布说明**：因含原生 `.dll`/`.exe`，本次不发布 `Patch.exe`（`min_patch_from: "3.1.0"`），请使用 `WenRouMaoXian-3.1.0-Setup.exe` 原地升级（自动保留 `%APPDATA%` 配置与授权）。并同步合入自 `v3.0.21` 至 `v3.0.38+` 全部修复（HUD 数字节点误判、平层击退防重置、撤退同步竞态、废都/市场与经济优化）。
 
 ## v3.0.21 (2026-12-29)
 

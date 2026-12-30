@@ -1,34 +1,28 @@
 {
   "schema": 1,
-  "version": "3.0.21",
-  "tag": "v3.0.21",
-  "name": "温柔冒险 v3.0.21",
-  "published_at": "2026-12-29T19:01:05+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.0.21",
-  "min_patch_from": "3.0.0",
+  "version": "3.1.0",
+  "tag": "v3.1.0",
+  "name": "温柔冒险 v3.1.0",
+  "published_at": "2026-12-30T19:16:57+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.0",
+  "min_patch_from": "3.1.0",
   "features": [
-    "Apple Graphite / Paper 双主题工作台重架构（9.3/10，74/74 WCAG AA 对比度全绿），默认隐藏未使用的底部悬浮胶囊。",
-    "多开控制面板（18900）全链路静默无窗启动（scripts/restart_panel_silent.ps1），不再弹出 Python 黑框控制台。",
-    "合入贫穷先卖再补给、Lv.10–21 微量补给、自动换装与优先拾取（含 pickup_priority_hook）等 27 项更新。"
+    "随包集成 wenrou-v4 Rust FFI 核心动态库（wenrou_ffi.dll，39 导出符号，纯 Release CRT）与 dev_modules/wenrou_v4_bridge.py，支持 WENROU_V4_DLL / HLM_RUST_DMA / HLM_RUST_ASSETS。",
+    "内置 wenrou-server.exe、web/ 模块化 SSE 前端（9 文件）与 scripts/start_wenrou_silent.ps1（ShowWindow=0 零弹窗）。",
+    "rig-13 实机灰测对账 100% 一致（cargo test 130/130、canary 29/29、单机 WS 8.06 MB / CPU 2.52%）。"
   ],
   "fixes": [
-    "加固 AutomationTrace 双模块对象补丁、JSON 序列化兜底与 Windows 轮转撞锁旁路写入，消除正常 .jsonl 路径触发的 UI 假阳性告警。",
-    "修复日志抽屉缺失 occurred_at 本地时间戳与空行导致的顶部留白，收紧地图页约 80px 空带，统一打怪页 13/600 标签与状态胶囊。",
-    "修复跨图卡传送门上方下跳脱困、重连指数退避、ToolTip 遮挡过滤、Mage OOM 乒乓回城及 app.py 41 钩子自检。"
+    "本次含原生二进制升级，仅分发全量原地升级安装包 Setup.exe（min_patch_from=3.1.0，自动保留 %APPDATA% 配置与授权）。",
+    "合入 v3.0.38 以来 HUD 数字节点防误判弹窗与平层击退/撤退同步竞态修复，及 v3.0.22–v3.0.38 全量累计修复。",
+    "安装器 StopTargetDirProcesses 支持原地升级前安全终止旧 wenrou-server.exe。"
   ],
-  "notes": "## 温柔冒险 3.0.21\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\n### Apple HIG 双主题工作台重架构（9.3/10）与静默无窗启动\n- **外层与全子页 Apple Graphite / Paper 重构**：单行 48px 顶栏（3 组 ≤6 项、唯一主按钮）、232px/64px/隐藏三态窄侧栏与 44px 底部区；底层连接参数收纳进「连接设置」Sheet；内嵌子页压平为 2 层壳（40px 吸顶标签栏 + 常驻数值状态条），双主题 74/74 WCAG AA ≥4.5:1，默认隐藏未使用的底部悬浮胶囊；日志抽屉默认隐藏 HTTP 200 轮询，补齐 `HH:MM:SS` 时间戳与顶部对齐。\n- **`18900` 多开控制面板全链路静默启动**：新增 `scripts/restart_panel_silent.ps1`，全部启动脚本与热升级重启分支默认通过 `pythonw.exe` + `Win32_ProcessStartup(ShowWindow=0)` + `Win32_Process.Create` 脱离 Job Object 静默拉起，不再弹出黑框控制台（保留 `--console` 调试开关）。\n\n### 重要修复与稳定性优化（含 v3.0.20 以来 27 项底层更新）\n- **路径诊断加固与假阳性消除**：`AutomationTrace` 双模块对象补丁、JSON 序列化兜底、Windows 轮转撞锁 `.pid<PID>.jsonl` 旁路写入；收紧前端 `sanitizeMapDiagnosticErrors()`，不再误报正常 `路径异常\\*.jsonl` 路径。\n- **经济闭环、药水路由与法师续航**：贫穷先卖再补给（`sell_before_restock_when_poor`）、Lv.10–21 微量补给、自动换装与优先拾取、防回城乒乓循环、OOM 近战兜底、重连指数退避、跨图下跳脱困、`ToolTip` 过滤与无头截屏回退。\n- **发布自检修复**：同步 `app.py` 钩子断言为 `41`（含 `pickup_priority_hook`），新增 `.gitattributes` 锁定 `results_ui/panel.html` 与 `device_center/center.html` 为 `LF`。\n\n### 文件校验（SHA-256）\n```text\n1386439416f329dc804906bc12602615e007775e76283ebecca7377a5d625db4  WenRouMaoXian-3.0.21-Patch.exe\ne57990070555a3a218967a0cc4d71b8818ee9d2c144a5da0710f3e9239c6e9e3  WenRouMaoXian-3.0.21-Setup.exe\n```\n",
-  "patch": {
-    "name": "WenRouMaoXian-3.0.21-Patch.exe",
-    "size": 4121083,
-    "sha256": "1386439416f329dc804906bc12602615e007775e76283ebecca7377a5d625db4",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.21/WenRouMaoXian-3.0.21-Patch.exe",
-    "mirror_urls": []
-  },
+  "notes": "## 温柔冒险 3.1.0（`wenrou-v4` Rust 加速方案上线）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：本版本新增原生二进制组件（`native/win64/wenrou_ffi.dll`、`wenrou-server.exe`）与 `web/` 模块化前端，因增量补丁禁止携带 `.dll`/`.exe`，**本次仅发布全量原地升级安装包 `Setup.exe`**（自动备份并完整保留 `%APPDATA%\\温柔冒险` 配置与卡密授权，无需卸载）。\n\n### 🚀 `wenrou-v4` Rust 原生核心集成\n- **随包 `wenrou_ffi.dll`（`526,848` B，39 个导出符号，仅依赖 Release CRT / 系统 DLL）**：内置 `dev_modules/wenrou_v4_bridge.py`，优先加载随包 DLL（支持 `WENROU_V4_DLL` / `WENROU_V4_ASSETS_WRAI` 覆盖，并保留旧路径与纯 Python 自动回退），离线隔离 `PATH` 自检确认 `wenrou_v4=wenrou-v4.0.0`。\n- **双接入点升级**：`kvm_fast_client.py`（`HLM_RUST_DMA=1`）与 `cross_map_travel_hook.py`（`HLM_RUST_ASSETS=1`）切换为优先调用 `wenrou-v4` FFI 桥与惰性 `.wrai` 资产索引，保持 100% 兼容并自动回退。\n- **随包统一服务端与前端**：内置 `native/win64/wenrou-server.exe`（`1,732,096` B）、`web/` 零构建链模块化 SSE 前端（9 文件）及 `scripts/start_wenrou_silent.ps1`（`ShowWindow=0` 零弹窗）；安装包升级前 `StopTargetDirProcesses` 支持安全关闭旧 `wenrou-server.exe`。\n- **`rig-13` 实机灰测对账**：`cargo test 130/130 PASS`、`clippy -D warnings` 0 警告、`canary_staging_verify` 29/29 PASS；单机稳态 `WS 8.06 MB / Priv 2.12 MB / CPU 2.52%`。\n\n### 🛠 同步包含（自 `v3.0.38` 以来）\n- 排除数字类 Buff/技能 HUD 节点（如 `2001002`）误判为阻塞弹窗；\n- 防止平层击退停滞锚点反复重置与回城撤退中途配置同步竞态；\n- 完整保留 `v3.0.22`–`v3.0.38` 全部修复（射手村市场 `100000100` 安全图、Lv.21–30 废都加固、主动捡钱、反宏与面板修复等）。\n\n### 文件校验（SHA-256）\n```text\na901f7a630d2511a974087e85a2bc298271b9bfcefae4639fab304e4c2d06ed0  WenRouMaoXian-3.1.0-Setup.exe\n```\n",
+  "patch": null,
   "full": {
-    "name": "WenRouMaoXian-3.0.21-Setup.exe",
-    "size": 22060192,
-    "sha256": "e57990070555a3a218967a0cc4d71b8818ee9d2c144a5da0710f3e9239c6e9e3",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.0.21/WenRouMaoXian-3.0.21-Setup.exe",
+    "name": "WenRouMaoXian-3.1.0-Setup.exe",
+    "size": 22861449,
+    "sha256": "a901f7a630d2511a974087e85a2bc298271b9bfcefae4639fab304e4c2d06ed0",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.0/WenRouMaoXian-3.1.0-Setup.exe",
     "mirror_urls": []
   }
 }
