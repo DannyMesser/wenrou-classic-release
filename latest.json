@@ -1,33 +1,34 @@
 {
   "schema": 1,
-  "version": "3.1.4",
-  "tag": "v3.1.4",
-  "name": "温柔冒险 v3.1.4",
-  "published_at": "2026-12-31T19:14:27+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.4",
+  "version": "3.1.5",
+  "tag": "v3.1.5",
+  "name": "温柔冒险 v3.1.5",
+  "published_at": "2026-12-31T20:10:00+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.5",
   "min_patch_from": "3.1.1",
   "features": [
-    "适配 12-31 客户端 3.0.1(1d0a9ad1bd)（build_id=0ce5cc0284f4dc2ebffcf1d2709811688db72f58c2c46dc41e4ffb6fcb1cfd3e）：同步更新 offset_bundle.json、offset_profiles.json、ext_offsets_bundle.json、offset_bundle_seed.json、offset_profiles_seed.json 与 offset_bundle_builder.py。",
-    "新增 WM_ANTI_MACRO_ILLUSION_ENABLED 环境变量显式开关（默认关闭）：提供 is_illusion_hook_enabled() / install_anti_macro_illusion_hook_if_enabled()，app.py 改为按需挂载并补充回归测试。",
-    "内置更新自动分流：3.1.1+ 客户端自动推荐 6.59 MiB 增量补丁 WenRouMaoXian-3.1.4-Patch.exe；3.1.0 及以下自动走全量安装包 WenRouMaoXian-3.1.4-Setup.exe。"
+    "龙骑光速（dragon_knight_lightspeed_enabled）升级：双层混合刷怪周期学习与闭环预出手（%APPDATA%\\温柔冒险\\dk_respawn_patterns.json 同图未见频道热启动，方向技预转身/对称全屏技自适应）。",
+    "UIScreenMsg(Clone) 逐条浮动经验词条直读 + 内置 72 组怪物基础经验 >50% 首刀判定：精准读取 得到经验值 (+XX) 并剔除 组队加经验(+X)/金币提示，覆盖王冠之地 211040001（如 6130103 企鹅王 EXP=220 -> >110）、雪人谷 211040101（含 7130102 0 EXP 合体拆分怪）与巨人之林 105040306，龙骑光速期总经验轮询提速至 0.25s。",
+    "103010001 坠落主义智能上下换台：0 红药在健康血量（>76% 或初始态）开放全部 3 个安全高台木箱（y=172 / y=437 / y=438），仅临近 72% 原地回血阈值（<=76%）时锁回上层木箱。"
   ],
   "fixes": [
-    "修复 dev_modules/memsight_bridge.py 分块读取截断问题：将 _ADAPTER_CHUNK_BYTES 由 4 MiB 调整为 512 KiB，避免 kvm_fast 4 MiB FLAG_ZERO_PAD 读取跨越稀疏 .data 页空洞时返回截断 cnt 并零填充后续有效单例槽位。",
-    "默认关闭 UIAntiMacroIllusion 运行时钩子（需显式设置 WM_ANTI_MACRO_ILLUSION_ENABLED=1/true/yes/on 启用），避免默认介入并补充开关回归单元测试 tests/test_anti_macro_illusion.py。"
+    "修复 103010001 坠落主义 0 红药下硬锁单站 (-1312, 172) 导致上层无怪时长期发呆不切下层安全木箱的问题，并放宽上空下有与跨层压制切台门槛。",
+    "修复 6 项 DK 抢怪预测与 EXP 归因边界：过滤 wave_seen_at 之前的延迟 EXP/词条、限定波次实体死亡归因、3s EXP 遥测失效降级、等级缺失防假升级增益、转发模块级 record_precast_sent 基线参数。",
+    "仅在单机主面板与多控顶部摘要栏新增紧凑型 DK 刷新/抢怪命中徽章。"
   ],
-  "notes": "## 温柔冒险 3.1.4（适配 12-31 客户端 3.0.1 build 0ce5cc02 & 512 KiB memsight 修复）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` / `3.1.2` / `3.1.3` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.4-Patch.exe`（`6.59 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.4-Setup.exe`（`26.72 MiB`，自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\n### 🔧 本次更新\n- **`[12-31 客户端适配]` 新增 `3.0.1(1d0a9ad1bd)`（`build_id=0ce5cc0284f4dc2ebffcf1d2709811688db72f58c2c46dc41e4ffb6fcb1cfd3e`）已验证偏移、profile 与 seed 数据**：同步更新 `modules/offset_bundle.json`、`modules/offset_profiles.json`、`dev_modules/ext_offsets_bundle.json`、`dev_modules/offset_bundle_seed.json`、`dev_modules/offset_profiles_seed.json` 与 `dev_modules/offset_bundle_builder.py`。\n- **`[DMA 读取稳定性]` 修复 `memsight_bridge.py` 分块读取截断问题**：将 `_ADAPTER_CHUNK_BYTES` 由 `4 MiB` 调整为 `512 KiB`，避免 `kvm_fast` 4 MiB `FLAG_ZERO_PAD` 读取跨越稀疏 `.data` 页空洞时返回截断 `cnt` 并零填充后续有效单例槽位。\n- **`[反宏幻影钩子开关]` 新增 `WM_ANTI_MACRO_ILLUSION_ENABLED` 环境变量显式开关（默认关闭）**：`dev_modules/anti_macro_illusion_hook.py` 提供 `is_illusion_hook_enabled()` / `install_anti_macro_illusion_hook_if_enabled()`，`app.py` 改为按需挂载并补充回归测试 `tests/test_anti_macro_illusion.py`。\n\n### 文件校验（SHA-256）\n```text\n8c2446f89447be4c25925fd3f037df821d3de9b660b469dac13c148e76dfdce6  WenRouMaoXian-3.1.4-Setup.exe\n6a9313a99fb5aea294c89fc80f888e3b940f260ed8c9f4d0d5472460121c33c6  WenRouMaoXian-3.1.4-Patch.exe\n```\n",
+  "notes": "## 温柔冒险 3.1.5（龙骑光速刷新学习 & 逐条 `UIScreenMsg` 抢怪首刀判定 + 坠落主义智能换台）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` / `3.1.2` / `3.1.3` / `3.1.4` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.5-Patch.exe`（`6.61 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.5-Setup.exe`（`26.73 MiB`，自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\n### 🔧 本次更新\n- **`[龙骑光速 · 刷新学习与逐条 UIScreenMsg 抢怪首刀]`**：\n  - 新增 `dk_respawn_predictor.py`、`ui_screen_msg_reader.py` 与 `dk_mob_exp_catalog.py`，升级 `box_fast_attack.py`、`dma_pacing_hook.py` 与控制栏轻量化监控徽章；\n  - 缓存 `UIScreenMsg(Clone)` 6 槽 `UnityEngine.UI.Text (+0xE8)`，仅单批次 12 项读取逐条判定 `得到经验值 (+XX)`，自动剥离 `组队加经验(+X)`，结合王冠之地 / 雪人谷 / 巨人之林等 72 组核验怪物 `>50%` 基础经验阈值杜绝多怪晚刀合并与串波误判。\n- **`[坠落主义 103010001 智能换台]`**：\n  - 0 红药仅在 `hp_pct <= 76.0%` 临近原地回血时锁回上层木箱 `(-1312, 172)`，健康血量下智能切换上/下层安全木箱清怪。\n\n### 文件校验（SHA-256）\n```text\n04d0578e3442941f5378087ec61f4a61821928499a0c8bb38dc7b55dcb7c3972  WenRouMaoXian-3.1.5-Setup.exe\nea9965d70de8421b74c63ea52dc79947d84be8feeddb4001090c562e9a85aa27  WenRouMaoXian-3.1.5-Patch.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.1.4-Patch.exe",
-    "size": 6911096,
-    "sha256": "6a9313a99fb5aea294c89fc80f888e3b940f260ed8c9f4d0d5472460121c33c6",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.4/WenRouMaoXian-3.1.4-Patch.exe",
+    "name": "WenRouMaoXian-3.1.5-Patch.exe",
+    "size": 6930898,
+    "sha256": "ea9965d70de8421b74c63ea52dc79947d84be8feeddb4001090c562e9a85aa27",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.5/WenRouMaoXian-3.1.5-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.1.4-Setup.exe",
-    "size": 28013748,
-    "sha256": "8c2446f89447be4c25925fd3f037df821d3de9b660b469dac13c148e76dfdce6",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.4/WenRouMaoXian-3.1.4-Setup.exe",
+    "name": "WenRouMaoXian-3.1.5-Setup.exe",
+    "size": 28033263,
+    "sha256": "04d0578e3442941f5378087ec61f4a61821928499a0c8bb38dc7b55dcb7c3972",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.5/WenRouMaoXian-3.1.5-Setup.exe",
     "mirror_urls": []
   }
 }
