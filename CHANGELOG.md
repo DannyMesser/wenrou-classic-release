@@ -1,9 +1,28 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.1.0**（界面显示：`温柔冒险 3.0.19`；Windows 全量无卸载自动原地升级安装包：`温柔冒险-3.0.19-Setup.exe`，轻量增量补丁包：`温柔冒险-3.0.19-Patch.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
-> 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
+> 最新版本：**3.1.1**（Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.1-Setup.exe` / `温柔冒险-3.1.1-Setup.exe`，配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` / `3.1.0` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
+
+## v3.1.1 (2026-12-31)
+
+### 测谎稳定性修复 + `:18900` HTTP/SSE 防泄漏 + Rust DEFLATE 压缩（全量 `Setup.exe`）
+
+- **测谎全栈对等与稳定性加固**：
+  - `modules/anti_macro_*.pyc` 保持原版一致，测谎内存读取严格透传 `fresh=True` → `FLAG_FRESH (0x01)` 绕过 4KB LRU 页缓存；
+  - `dev_modules/anti_macro_offset_scanner.py` 回迁 `raw_u32 != 0` 全零槽位保护，修复偏移扫描误判；
+  - `dev_modules/anti_macro_illusion_hook.py` 补齐重试耗尽/硬超时转 `blocked`、`(source_id, round, data0_ptr)` 点击态隔离、`_reset_activation` 状态清理、KMBox 瞬态异常退避，并保留 `_release()` 原始异常原因；
+  - `dev_modules/dma_pacing_hook.py` 将空闲期 `_wrapped_sample_anti_macro_ui` 节流从 `1.0s` 恢复为 `~200ms`（避免超过 `stale_snapshot_ms=500`）；
+  - `dev_modules/anti_macro_log_filter.py` 修复 `"失败"` 误拦 `"UIManager 根地址校验失败"`，并补齐 4 MiB `.1` 原子 UTF-8 轮转。
+- **控制面与 `HLM_RUST_DMA` 灰度加固**：
+  - `control_panel/server.py` 回迁 `:18910` `_PanelHTTPServer` 可复用线程池、SSE `detach_current_worker()`/`close_connection = True` 与 `/api/instances` 1s 短缓存；
+  - `dev_modules/kvm_fast_client.py` 修复 `_V4DmaAdapter.reopen()` 锁/状态重置与 `read_batch()` 协议回退及跨页 zero-pad 恢复，`wenrou_v4_bridge.py` 补齐 `read_batch_compact` 请求去重；
+  - `server.py` 与 `scripts/restart_panel_silent.ps1` 新增按机台 `HLM_RUST_DMA` 灰度与一键纯 Python 回退，并改用直写 `HKCU:\Environment` 注册表消除 `WM_SETTINGCHANGE` 卡死。
+- **Rust 原生组件与业务修复**：
+  - 随包同步 `wenrou_ffi.dll`（`922,624` B，纯 std Rust Zlib DEFLATE 压缩）与 `wenrou-server.exe`（`3,620,352` B，收紧 `ext_offsets_bundle.json` 校验）；
+  - 恢复 `dev_modules/cross_map_travel_hook.py` VIP 安全绳远程商店分支，并清理全部 `G:\N100_Setup` 外部硬编码路径。
+- **发布说明**：因含原生 `.dll`/`.exe` 与 `web/` 更新，本次仅发布全量原地升级安装包 `WenRouMaoXian-3.1.1-Setup.exe`（`min_patch_from: "3.1.1"`，`patch: null`）。
 
 ## v3.1.0 (2026-12-30)
 

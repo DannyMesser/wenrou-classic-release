@@ -1,28 +1,28 @@
 {
   "schema": 1,
-  "version": "3.1.0",
-  "tag": "v3.1.0",
-  "name": "温柔冒险 v3.1.0",
-  "published_at": "2026-12-30T19:16:57+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.0",
-  "min_patch_from": "3.1.0",
+  "version": "3.1.1",
+  "tag": "v3.1.1",
+  "name": "温柔冒险 v3.1.1",
+  "published_at": "2026-12-31T17:45:00+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.1",
+  "min_patch_from": "3.1.1",
   "features": [
-    "随包集成 wenrou-v4 Rust FFI 核心动态库（wenrou_ffi.dll，39 导出符号，纯 Release CRT）与 dev_modules/wenrou_v4_bridge.py，支持 WENROU_V4_DLL / HLM_RUST_DMA / HLM_RUST_ASSETS。",
-    "内置 wenrou-server.exe、web/ 模块化 SSE 前端（9 文件）与 scripts/start_wenrou_silent.ps1（ShowWindow=0 零弹窗）。",
-    "rig-13 实机灰测对账 100% 一致（cargo test 130/130、canary 29/29、单机 WS 8.06 MB / CPU 2.52%）。"
+    "测谎系统全栈对齐加固：回迁 offset_scanner 全零槽位 raw_u32 != 0 保护、补齐幻象测谎 5 项安全状态机与原始异常原因透传、恢复空闲期 ~200ms 测谎采样，并统一 4 MiB / 5 MiB UTF-8 日志轮转。",
+    "控制面与通信加固：回迁 :18900 HTTP 可复用线程池、SSE 断连防泄漏与 1s 短缓存；新增实例级 HLM_RUST_DMA 灰度开关与 PurePythonRollback 一键回退。",
+    "Rust 原生核心（wenrou_ffi.dll / wenrou-server.exe）补齐纯 std Zlib DEFLATE 压缩（PNG 体积压缩至 <1%）与 offsets JSON 严格校验，清除全部外部硬编码路径。"
   ],
   "fixes": [
-    "本次含原生二进制升级，仅分发全量原地升级安装包 Setup.exe（min_patch_from=3.1.0，自动保留 %APPDATA% 配置与授权）。",
-    "合入 v3.0.38 以来 HUD 数字节点防误判弹窗与平层击退/撤退同步竞态修复，及 v3.0.22–v3.0.38 全量累计修复。",
-    "安装器 StopTargetDirProcesses 支持原地升级前安全终止旧 wenrou-server.exe。"
+    "本次含 wenrou_ffi.dll、wenrou-server.exe 与 web/ 静态资源更新，仅分发全量原地升级安装包 Setup.exe（min_patch_from=3.1.1，自动保留 %APPDATA% 配置与授权）。",
+    "修复 3.1.0 版 _V4DmaAdapter.reopen() 状态重置/加锁与 read_batch() 协议回退及跨页 zero-pad 恢复缺失，并补齐 read_batch_compact 地址去重。",
+    "修复 VIP 安全绳远程商店分支、anti_macro_log_filter '失败'误拦及 restart_panel_silent.ps1 注册表持久化卡死问题。"
   ],
-  "notes": "## 温柔冒险 3.1.0（`wenrou-v4` Rust 加速方案上线）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：本版本新增原生二进制组件（`native/win64/wenrou_ffi.dll`、`wenrou-server.exe`）与 `web/` 模块化前端，因增量补丁禁止携带 `.dll`/`.exe`，**本次仅发布全量原地升级安装包 `Setup.exe`**（自动备份并完整保留 `%APPDATA%\\温柔冒险` 配置与卡密授权，无需卸载）。\n\n### 🚀 `wenrou-v4` Rust 原生核心集成\n- **随包 `wenrou_ffi.dll`（`526,848` B，39 个导出符号，仅依赖 Release CRT / 系统 DLL）**：内置 `dev_modules/wenrou_v4_bridge.py`，优先加载随包 DLL（支持 `WENROU_V4_DLL` / `WENROU_V4_ASSETS_WRAI` 覆盖，并保留旧路径与纯 Python 自动回退），离线隔离 `PATH` 自检确认 `wenrou_v4=wenrou-v4.0.0`。\n- **双接入点升级**：`kvm_fast_client.py`（`HLM_RUST_DMA=1`）与 `cross_map_travel_hook.py`（`HLM_RUST_ASSETS=1`）切换为优先调用 `wenrou-v4` FFI 桥与惰性 `.wrai` 资产索引，保持 100% 兼容并自动回退。\n- **随包统一服务端与前端**：内置 `native/win64/wenrou-server.exe`（`1,732,096` B）、`web/` 零构建链模块化 SSE 前端（9 文件）及 `scripts/start_wenrou_silent.ps1`（`ShowWindow=0` 零弹窗）；安装包升级前 `StopTargetDirProcesses` 支持安全关闭旧 `wenrou-server.exe`。\n- **`rig-13` 实机灰测对账**：`cargo test 130/130 PASS`、`clippy -D warnings` 0 警告、`canary_staging_verify` 29/29 PASS；单机稳态 `WS 8.06 MB / Priv 2.12 MB / CPU 2.52%`。\n\n### 🛠 同步包含（自 `v3.0.38` 以来）\n- 排除数字类 Buff/技能 HUD 节点（如 `2001002`）误判为阻塞弹窗；\n- 防止平层击退停滞锚点反复重置与回城撤退中途配置同步竞态；\n- 完整保留 `v3.0.22`–`v3.0.38` 全部修复（射手村市场 `100000100` 安全图、Lv.21–30 废都加固、主动捡钱、反宏与面板修复等）。\n\n### 文件校验（SHA-256）\n```text\na901f7a630d2511a974087e85a2bc298271b9bfcefae4639fab304e4c2d06ed0  WenRouMaoXian-3.1.0-Setup.exe\n```\n",
+  "notes": "## 温柔冒险 3.1.1（测谎稳定性修复 + 控制面防泄漏 + Rust DEFLATE 升级）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：本版本更新了 `native/win64/wenrou_ffi.dll`、`wenrou-server.exe`、`verdict_cards` 与 `web/` 模块化前端，因增量补丁禁止携带 `.dll`/`.exe`，**本次仅发布全量原地升级安装包 `Setup.exe`**（自动备份并完整保留 `%APPDATA%\\温柔冒险` 配置与卡密授权，无需卸载）。\n\n### 🛡 测谎稳定性与对等修复（重点）\n- **核心测谎链路不变且绕过缓存**：`modules/anti_macro_*.pyc` 保持原版一致，测谎内存读取严格透传 `fresh=True` → `FLAG_FRESH (0x01)` 绕过 4KB 页缓存。\n- **幻象测谎与扫描器修复**：`anti_macro_offset_scanner.py` 回迁 `raw_u32 != 0` 全零槽位保护；`anti_macro_illusion_hook.py` 补齐重试/硬超时转 `blocked`、`(source_id, round, data0_ptr)` 点击态隔离、`_reset_activation` 清理、KMBox 瞬态异常退避，并保留 `_release()` 原始异常原因。\n- **空闲期恢复 200ms 测谎采样**：修复 `dma_pacing_hook.py` 将未开启自动挂机机台测谎采样压至 1 Hz 的问题，恢复为 `~200ms`（低于 `stale_snapshot_ms=500`）。\n- **测谎日志与轮转**：`anti_macro_log_filter.py` 修复 `\"失败\"` 关键字误拦 `\"UIManager 根地址校验失败\"`，并补齐 4 MiB `.1` 原子 UTF-8 轮转。\n\n### 🚀 控制面、DMA 灰度与 Rust 原生核心升级\n- **`:18900` HTTP 线程池与 SSE 防泄漏**：回迁 `_PanelHTTPServer` 可复用线程池、`detach_current_worker()` + `close_connection = True` 及 `/api/instances` 1s 短缓存。\n- **Rust DMA 对等与单机灰度**：修复 `_V4DmaAdapter` 的 `reopen()` 与 `read_batch()` 协议回退/跨页 zero-pad 恢复，`read_batch_compact` 增加请求去重；`server.py` 与 `restart_panel_silent.ps1` 支持按机台 `HLM_RUST_DMA` 灰度与一键纯 Python 回退（并改用直写注册表避免 `WM_SETTINGCHANGE` 卡死）。\n- **Rust 核心与视觉压缩**：`wenrou_ffi.dll`（`922,624` B）新增纯 std Rust Zlib DEFLATE 压缩（`1024×576` PNG 压缩至 `<1%`），`wenrou-server.exe`（`3,620,352` B）收紧 `ext_offsets_bundle.json` 校验。\n- **业务与打包修复**：恢复 `cross_map_travel_hook.py` VIP 安全绳商店分支，清理全部 `G:\\N100_Setup` 外部硬编码路径。\n\n### 文件校验（SHA-256）\n```text\nd7eeaa30b0ded93fc4b2a16f7e3f75e5bde8043cf22ba078cf75f1d0a715db76  WenRouMaoXian-3.1.1-Setup.exe\n```\n",
   "patch": null,
   "full": {
-    "name": "WenRouMaoXian-3.1.0-Setup.exe",
-    "size": 22861449,
-    "sha256": "a901f7a630d2511a974087e85a2bc298271b9bfcefae4639fab304e4c2d06ed0",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.0/WenRouMaoXian-3.1.0-Setup.exe",
+    "name": "WenRouMaoXian-3.1.1-Setup.exe",
+    "size": 25228068,
+    "sha256": "d7eeaa30b0ded93fc4b2a16f7e3f75e5bde8043cf22ba078cf75f1d0a715db76",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.1/WenRouMaoXian-3.1.1-Setup.exe",
     "mirror_urls": []
   }
 }

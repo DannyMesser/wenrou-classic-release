@@ -1,0 +1,5 @@
+# 温柔冒险 3.1.1 发布校验清单（SHA-256）
+# 更新时间：2026-12-31 17:45
+
+d7eeaa30b0ded93fc4b2a16f7e3f75e5bde8043cf22ba078cf75f1d0a715db76 *WenRouMaoXian-3.1.1-Setup.exe
+d7eeaa30b0ded93fc4b2a16f7e3f75e5bde8043cf22ba078cf75f1d0a715db76 *温柔冒险-3.1.1-Setup.exe
