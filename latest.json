@@ -9,25 +9,27 @@
   "features": [
     "龙骑光速（dragon_knight_lightspeed_enabled）升级：双层混合刷怪周期学习与闭环预出手（%APPDATA%\\温柔冒险\\dk_respawn_patterns.json 同图未见频道热启动，方向技预转身/对称全屏技自适应）。",
     "UIScreenMsg(Clone) 逐条浮动经验词条直读 + 内置 72 组怪物基础经验 >50% 首刀判定：精准读取 得到经验值 (+XX) 并剔除 组队加经验(+X)/金币提示，覆盖王冠之地 211040001（如 6130103 企鹅王 EXP=220 -> >110）、雪人谷 211040101（含 7130102 0 EXP 合体拆分怪）与巨人之林 105040306，龙骑光速期总经验轮询提速至 0.25s。",
-    "103010001 坠落主义智能上下换台：0 红药在健康血量（>76% 或初始态）开放全部 3 个安全高台木箱（y=172 / y=437 / y=438），仅临近 72% 原地回血阈值（<=76%）时锁回上层木箱。"
+    "103010001 坠落主义智能上下换台：0 红药在健康血量（>80%）开放安全高台木箱切换（无盾双绳直连木箱，开盾 3 箱），<=80% 临近 72% 原地回血阈值时提前锁回上层木箱 (-1312, 172)。",
+    "103010000 赴坠落主义走廊防折返死循环：爬绳前往 103010001 途中挨打低血/空蓝时不再下跳倒跑 3,356px 撤回废都（仅贴近 top00 入口 x>=600 且 <28% HP 危急才撤退），直接继续爬进 103010001 顶部安全杆原地回血。"
   ],
   "fixes": [
-    "修复 103010001 坠落主义 0 红药下硬锁单站 (-1312, 172) 导致上层无怪时长期发呆不切下层安全木箱的问题，并放宽上空下有与跨层压制切台门槛。",
+    "修复 103010001 坠落主义窄箱台（12px/23px 端片）下跳掉穿 y=497、空中误切台及 cross_map_point 缺 segment=76 问题，并放宽上空下有与跨层压制切台门槛。",
+    "修复 103010000 废都南方工地赴坠落主义途中挨打低血（<=55%）或空蓝反向掉头回城（103000000）的卡死循环。",
     "修复 6 项 DK 抢怪预测与 EXP 归因边界：过滤 wave_seen_at 之前的延迟 EXP/词条、限定波次实体死亡归因、3s EXP 遥测失效降级、等级缺失防假升级增益、转发模块级 record_precast_sent 基线参数。",
     "仅在单机主面板与多控顶部摘要栏新增紧凑型 DK 刷新/抢怪命中徽章。"
   ],
-  "notes": "## 温柔冒险 3.1.5（龙骑光速刷新学习 & 逐条 `UIScreenMsg` 抢怪首刀判定 + 坠落主义智能换台）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` / `3.1.2` / `3.1.3` / `3.1.4` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.5-Patch.exe`（`6.61 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.5-Setup.exe`（`26.73 MiB`，自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\n### 🔧 本次更新\n- **`[龙骑光速 · 刷新学习与逐条 UIScreenMsg 抢怪首刀]`**：\n  - 新增 `dk_respawn_predictor.py`、`ui_screen_msg_reader.py` 与 `dk_mob_exp_catalog.py`，升级 `box_fast_attack.py`、`dma_pacing_hook.py` 与控制栏轻量化监控徽章；\n  - 缓存 `UIScreenMsg(Clone)` 6 槽 `UnityEngine.UI.Text (+0xE8)`，仅单批次 12 项读取逐条判定 `得到经验值 (+XX)`，自动剥离 `组队加经验(+X)`，结合王冠之地 / 雪人谷 / 巨人之林等 72 组核验怪物 `>50%` 基础经验阈值杜绝多怪晚刀合并与串波误判。\n- **`[坠落主义 103010001 智能换台]`**：\n  - 0 红药仅在 `hp_pct <= 76.0%` 临近原地回血时锁回上层木箱 `(-1312, 172)`，健康血量下智能切换上/下层安全木箱清怪。\n\n### 文件校验（SHA-256）\n```text\n04d0578e3442941f5378087ec61f4a61821928499a0c8bb38dc7b55dcb7c3972  WenRouMaoXian-3.1.5-Setup.exe\nea9965d70de8421b74c63ea52dc79947d84be8feeddb4001090c562e9a85aa27  WenRouMaoXian-3.1.5-Patch.exe\n```\n",
+  "notes": "## 温柔冒险 3.1.5（龙骑光速刷新学习 & 逐条 `UIScreenMsg` 抢怪首刀判定 + 坠落主义智能换台与走廊防折返）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` / `3.1.2` / `3.1.3` / `3.1.4` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.5-Patch.exe`（`6.61 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.5-Setup.exe`（`26.74 MiB`，自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\n### 🔧 本次更新\n- **`[龙骑光速 · 刷新学习与逐条 UIScreenMsg 抢怪首刀]`**：\n  - 新增 `dk_respawn_predictor.py`、`ui_screen_msg_reader.py` 与 `dk_mob_exp_catalog.py`，升级 `box_fast_attack.py`、`dma_pacing_hook.py` 与控制栏轻量化监控徽章；\n  - 缓存 `UIScreenMsg(Clone)` 6 槽 `UnityEngine.UI.Text (+0xE8)`，仅单批次 12 项读取逐条判定 `得到经验值 (+XX)`，自动剥离 `组队加经验(+X)`，结合王冠之地 / 雪人谷 / 巨人之林等 72 组核验怪物 `>50%` 基础经验阈值杜绝多怪晚刀合并与串波误判。\n- **`[坠落主义 103010001 智能换台与 103010000 走廊防折返]`**：\n  - 加固窄木箱 `22px` 中段起落与禁止空中切台，健康血量（`>80%`）开放安全木箱智能切换，`0` 红药 `<=80%` 锁回上层 `(-1312, 172)`；\n  - 处于 `103010000` 主动爬绳前往 `103010001` 途中挨打低血/空蓝时不再下跳倒跑 `3,356px` 撤回废都（仅 `x>=600` 入口处 `<28%` 危急撤退），直接继续爬入 `103010001` 顶部安全杆 `(-1180, -35)` 原地回血。\n\n### 文件校验（SHA-256）\n```text\n2b6315be331b48b7c9f35e22ac96ed001b53812a0326055ed772a3c3c86c583e  WenRouMaoXian-3.1.5-Setup.exe\n556f86ac466e314aa9f1fccf2dd1fc0a68d0359661201d83d1c056aedbf94d98  WenRouMaoXian-3.1.5-Patch.exe\n```\n",
   "patch": {
     "name": "WenRouMaoXian-3.1.5-Patch.exe",
-    "size": 6930898,
-    "sha256": "ea9965d70de8421b74c63ea52dc79947d84be8feeddb4001090c562e9a85aa27",
+    "size": 6933685,
+    "sha256": "556f86ac466e314aa9f1fccf2dd1fc0a68d0359661201d83d1c056aedbf94d98",
     "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.5/WenRouMaoXian-3.1.5-Patch.exe",
     "mirror_urls": []
   },
   "full": {
     "name": "WenRouMaoXian-3.1.5-Setup.exe",
-    "size": 28033263,
-    "sha256": "04d0578e3442941f5378087ec61f4a61821928499a0c8bb38dc7b55dcb7c3972",
+    "size": 28041750,
+    "sha256": "2b6315be331b48b7c9f35e22ac96ed001b53812a0326055ed772a3c3c86c583e",
     "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.5/WenRouMaoXian-3.1.5-Setup.exe",
     "mirror_urls": []
   }
