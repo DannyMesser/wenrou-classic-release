@@ -1,0 +1,5 @@
+# 温柔冒险 3.1.2 增量补丁校验清单（SHA-256）
+# 更新时间：2026-12-31 18:08
+
+fbd755e057bc22adfac4aaa49201317e450b84972b1160d60256e45d30e67576 *WenRouMaoXian-3.1.2-Patch.exe
+fbd755e057bc22adfac4aaa49201317e450b84972b1160d60256e45d30e67576 *温柔冒险-3.1.2-Patch.exe

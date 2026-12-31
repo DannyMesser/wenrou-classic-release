@@ -1,28 +1,34 @@
 {
   "schema": 1,
-  "version": "3.1.1",
-  "tag": "v3.1.1",
-  "name": "温柔冒险 v3.1.1",
-  "published_at": "2026-12-31T17:45:00+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.1",
+  "version": "3.1.2",
+  "tag": "v3.1.2",
+  "name": "温柔冒险 v3.1.2",
+  "published_at": "2026-12-31T18:08:00+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.2",
   "min_patch_from": "3.1.1",
   "features": [
-    "测谎系统全栈对齐加固：回迁 offset_scanner 全零槽位 raw_u32 != 0 保护、补齐幻象测谎 5 项安全状态机与原始异常原因透传、恢复空闲期 ~200ms 测谎采样，并统一 4 MiB / 5 MiB UTF-8 日志轮转。",
-    "控制面与通信加固：回迁 :18900 HTTP 可复用线程池、SSE 断连防泄漏与 1s 短缓存；新增实例级 HLM_RUST_DMA 灰度开关与 PurePythonRollback 一键回退。",
-    "Rust 原生核心（wenrou_ffi.dll / wenrou-server.exe）补齐纯 std Zlib DEFLATE 压缩（PNG 体积压缩至 <1%）与 offsets JSON 严格校验，清除全部外部硬编码路径。"
+    "新增幻影数字题渲染掩码只读兜底（dev_modules/illusion_glyph_fallback.py）：集成 160 组真实 960-bit 模板与 256×256 / 750×500 掩码识别（recognize_visible_mask）。",
+    "仅在主路径 f0cb 失效（matched_index=None / not data0_ok / text_array_mismatch）且 Text[] 为 4 个互异数字时惰性触发，正常 f0cb 零额外 DMA 读取与零回归。",
+    "103010001 坠落主义闭环续航与定台攻击：0 红药锁上层安全箱 (-1312, 172)、range_override max_x=265 / down_y=85 解决下打不到怪物，并支持 3.1.1+ 轻量 Patch.exe 与 <=3.1.0 全量 Setup.exe。"
   ],
   "fixes": [
-    "本次含 wenrou_ffi.dll、wenrou-server.exe 与 web/ 静态资源更新，仅分发全量原地升级安装包 Setup.exe（min_patch_from=3.1.1，自动保留 %APPDATA% 配置与授权）。",
-    "修复 3.1.0 版 _V4DmaAdapter.reopen() 状态重置/加锁与 read_batch() 协议回退及跨页 zero-pad 恢复缺失，并补齐 read_batch_compact 地址去重。",
-    "修复 VIP 安全绳远程商店分支、anti_macro_log_filter '失败'误拦及 restart_panel_silent.ps1 注册表持久化卡死问题。"
+    "严格保留阶段门控与 Fail-Closed：仅在 flag_116==0、float_f8<=0、float_f4<=0、flag_115==0、buttons[idx].interactable==True 且 confidence>=0.90、margin>=0.065 时置 clickable=True。",
+    "修复 103010001 挂绳停滞 bug（rest_in_map 要求离绳站上 (-1180, -35) 台面 x >= rest_x - 100）、移除 Lv.21+ 回跑射手村并独立扫描 Tab-1 药水（rig-3 / rig-4 实机闭环验证零死亡）。",
+    "3.1.1 用户可直接使用 6.32 MiB 轻量增量补丁 WenRouMaoXian-3.1.2-Patch.exe 快速升级；3.1.0 及更早版本自动选择全量安装包 WenRouMaoXian-3.1.2-Setup.exe。"
   ],
-  "notes": "## 温柔冒险 3.1.1（测谎稳定性修复 + 控制面防泄漏 + Rust DEFLATE 升级）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：本版本更新了 `native/win64/wenrou_ffi.dll`、`wenrou-server.exe`、`verdict_cards` 与 `web/` 模块化前端，因增量补丁禁止携带 `.dll`/`.exe`，**本次仅发布全量原地升级安装包 `Setup.exe`**（自动备份并完整保留 `%APPDATA%\\温柔冒险` 配置与卡密授权，无需卸载）。\n\n### 🛡 测谎稳定性与对等修复（重点）\n- **核心测谎链路不变且绕过缓存**：`modules/anti_macro_*.pyc` 保持原版一致，测谎内存读取严格透传 `fresh=True` → `FLAG_FRESH (0x01)` 绕过 4KB 页缓存。\n- **幻象测谎与扫描器修复**：`anti_macro_offset_scanner.py` 回迁 `raw_u32 != 0` 全零槽位保护；`anti_macro_illusion_hook.py` 补齐重试/硬超时转 `blocked`、`(source_id, round, data0_ptr)` 点击态隔离、`_reset_activation` 清理、KMBox 瞬态异常退避，并保留 `_release()` 原始异常原因。\n- **空闲期恢复 200ms 测谎采样**：修复 `dma_pacing_hook.py` 将未开启自动挂机机台测谎采样压至 1 Hz 的问题，恢复为 `~200ms`（低于 `stale_snapshot_ms=500`）。\n- **测谎日志与轮转**：`anti_macro_log_filter.py` 修复 `\"失败\"` 关键字误拦 `\"UIManager 根地址校验失败\"`，并补齐 4 MiB `.1` 原子 UTF-8 轮转。\n\n### 🚀 控制面、DMA 灰度与 Rust 原生核心升级\n- **`:18900` HTTP 线程池与 SSE 防泄漏**：回迁 `_PanelHTTPServer` 可复用线程池、`detach_current_worker()` + `close_connection = True` 及 `/api/instances` 1s 短缓存。\n- **Rust DMA 对等与单机灰度**：修复 `_V4DmaAdapter` 的 `reopen()` 与 `read_batch()` 协议回退/跨页 zero-pad 恢复，`read_batch_compact` 增加请求去重；`server.py` 与 `restart_panel_silent.ps1` 支持按机台 `HLM_RUST_DMA` 灰度与一键纯 Python 回退（并改用直写注册表避免 `WM_SETTINGCHANGE` 卡死）。\n- **Rust 核心与视觉压缩**：`wenrou_ffi.dll`（`922,624` B）新增纯 std Rust Zlib DEFLATE 压缩（`1024×576` PNG 压缩至 `<1%`），`wenrou-server.exe`（`3,620,352` B）收紧 `ext_offsets_bundle.json` 校验。\n- **业务与打包修复**：恢复 `cross_map_travel_hook.py` VIP 安全绳商店分支，清理全部 `G:\\N100_Setup` 外部硬编码路径。\n\n### 文件校验（SHA-256）\n```text\nd7eeaa30b0ded93fc4b2a16f7e3f75e5bde8043cf22ba078cf75f1d0a715db76  WenRouMaoXian-3.1.1-Setup.exe\n```\n",
-  "patch": null,
+  "notes": "## 温柔冒险 3.1.2（幻影数字题渲染掩码只读兜底 + `103010001` 坠落主义闭环续航修复）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.2-Patch.exe`（`6.32 MiB`）；`3.1.0` 及更早版本（因含 `3.1.1` 原生 `.dll`/`.exe` 更新）将自动选择全量原地升级安装包 `WenRouMaoXian-3.1.2-Setup.exe`（自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\n### 🛡 幻影数字题渲染掩码兜底（Fail-Closed）\n- **新增 `dev_modules/illusion_glyph_fallback.py`**：集成从目标内存提取的 160 组真实 960-bit 字形模板及 `MASK_DIMENSIONS`（`256×256` / `750×500`）识别与读取接口。\n- **惰性无侵入接入 `dev_modules/anti_macro_illusion.py` / `anti_macro_illusion_hook.py`**：仅当 `f0cb` 失效（`matched_index is None`、`text_array_mismatch=True` 或 `not data0_ok`）且 `Text[]` 为 4 个互异数字 `'0'..'9'` 时才读取渲染器 `+0xD8 -> +0x10 Byte[]`；正常 `f0cb` 路径零额外 DMA 耗时。\n- **类名校验与严格阶段门控**：支持 `DIGIT_RENDERER_CLASS`（`b64a6357...`）与 `Byte[]` 类名校验；倒计时（`float_f4 > 0` / `flag_115 != 0`）、过渡态（`float_f8 > 0`）、完成态（`flag_116 == 1`）、不可交互、`peak == 0`、`confidence < 0.90` 或 `margin < 0.065` 时严格 Fail-Closed（`clickable=False`）。\n\n### 🚀 `103010001` 坠落主义闭环续航与定台攻击修复\n- **移除 Lv.21+ 回跑射手村并优化原地回血**：`dev_modules/starter_leveling_1to21.py` 改走 `rest_in_map` 顶层台面回血（`72%` 撤退 / `90%` 恢复），独立扫描 Tab-1 药水。\n- **修通 `rest_in_map` 挂绳停滞与下打范围不足**：`dev_modules/classic_leveling_runner.py` 要求离绳且站上 `(-1180, -35)` 台面 `x >= rest_x - 100` 才停步回血；0 红药锁上层安全箱 `(-1312, 172)` + `0.6s` 快检，并将 `103010001` 远程技能下发 `range_override min_x=0, max_x=265, up_y=85, down_y=85`。\n\n### 文件校验（SHA-256）\n```text\n9c2fae440466074f2ebc77addebaefe96abdc962992487a9816d9cb5c26ca222  WenRouMaoXian-3.1.2-Setup.exe\nfbd755e057bc22adfac4aaa49201317e450b84972b1160d60256e45d30e67576  WenRouMaoXian-3.1.2-Patch.exe\n```\n",
+  "patch": {
+    "name": "WenRouMaoXian-3.1.2-Patch.exe",
+    "size": 6631111,
+    "sha256": "fbd755e057bc22adfac4aaa49201317e450b84972b1160d60256e45d30e67576",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.2/WenRouMaoXian-3.1.2-Patch.exe",
+    "mirror_urls": []
+  },
   "full": {
-    "name": "WenRouMaoXian-3.1.1-Setup.exe",
-    "size": 25228068,
-    "sha256": "d7eeaa30b0ded93fc4b2a16f7e3f75e5bde8043cf22ba078cf75f1d0a715db76",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.1/WenRouMaoXian-3.1.1-Setup.exe",
+    "name": "WenRouMaoXian-3.1.2-Setup.exe",
+    "size": 27706717,
+    "sha256": "9c2fae440466074f2ebc77addebaefe96abdc962992487a9816d9cb5c26ca222",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.2/WenRouMaoXian-3.1.2-Setup.exe",
     "mirror_urls": []
   }
 }
