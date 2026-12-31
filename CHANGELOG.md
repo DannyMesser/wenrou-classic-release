@@ -1,9 +1,17 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.1.2**（Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.2-Setup.exe` / `温柔冒险-3.1.2-Setup.exe`；`3.1.1+` 增量补丁：`WenRouMaoXian-3.1.2-Patch.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.1.3**（Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.3-Setup.exe` / `温柔冒险-3.1.3-Setup.exe`；`3.1.1+` 增量补丁：`WenRouMaoXian-3.1.3-Patch.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` / `3.1.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
+
+## v3.1.3 (2026-12-31)
+
+### 接入 `public_catalog_v1` 全量 20 组 Flow Matching 轨迹先验模型选择器
+
+- **全量 20/20 纯标准库模型开放切换**：读取 `dev_modules/human_reach/assets/public_catalog_v1/manifest.json`，默认保留现网 `pc_flow_prior_v1.bin`，按「默认保留」「主力均衡 / 低检出推荐（7 项，含 `m20_left_fm`）」「风格特化（13 项，含 `m19_latepeak_fm`）」分组开放切换（目录零残留弱实验项）。
+- **控制页 UI 与运行态校验切换**：实例子页「AI 轨迹与拟人」新增分组下拉框与指标预览，通过 `POST /api/ai-trajectory/prior` 校验并实时切换 `load_default_prior()`。
+- **发布说明**：`3.1.1` / `3.1.2` 用户推荐轻量补丁 `WenRouMaoXian-3.1.3-Patch.exe`（`6.59 MiB`）；`<= 3.1.0` 自动走全量 `WenRouMaoXian-3.1.3-Setup.exe`。
 
 ## v3.1.2 (2026-12-31)
 

@@ -1,34 +1,33 @@
 {
   "schema": 1,
-  "version": "3.1.2",
-  "tag": "v3.1.2",
-  "name": "温柔冒险 v3.1.2",
-  "published_at": "2026-12-31T18:08:00+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.2",
+  "version": "3.1.3",
+  "tag": "v3.1.3",
+  "name": "温柔冒险 v3.1.3",
+  "published_at": "2026-12-31T18:18:00+08:00",
+  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.3",
   "min_patch_from": "3.1.1",
   "features": [
-    "新增幻影数字题渲染掩码只读兜底（dev_modules/illusion_glyph_fallback.py）：集成 160 组真实 960-bit 模板与 256×256 / 750×500 掩码识别（recognize_visible_mask）。",
-    "仅在主路径 f0cb 失效（matched_index=None / not data0_ok / text_array_mismatch）且 Text[] 为 4 个互异数字时惰性触发，正常 f0cb 零额外 DMA 读取与零回归。",
-    "103010001 坠落主义闭环续航与定台攻击：0 红药锁上层安全箱 (-1312, 172)、range_override max_x=265 / down_y=85 解决下打不到怪物，并支持 3.1.1+ 轻量 Patch.exe 与 <=3.1.0 全量 Setup.exe。"
+    "新增「AI 轨迹与拟人」20 组 Flow Matching 模型选择器（Public Catalog v1）：默认保留现网 pc_flow_prior_v1.bin，分「默认保留（现网基准）」「主力均衡 / 低检出推荐（7 项）」「风格特化（13 项）」开放切换。",
+    "全量 20/20 模型均为纯标准库零依赖 WML1 先验（已将 m19/m20 升级为 OT-CFM 架构 m19_latepeak_fm [RF(slice)=0.9175] 与 m20_left_fm [RF(slice)=0.8842 / RF(all)=0.9111]）。",
+    "内置更新自动分流：3.1.1+ 客户端自动推荐 6.59 MiB 增量补丁 WenRouMaoXian-3.1.3-Patch.exe；3.1.0 及以下自动走全量安装包 WenRouMaoXian-3.1.3-Setup.exe。"
   ],
   "fixes": [
-    "严格保留阶段门控与 Fail-Closed：仅在 flag_116==0、float_f8<=0、float_f4<=0、flag_115==0、buttons[idx].interactable==True 且 confidence>=0.90、margin>=0.065 时置 clickable=True。",
-    "修复 103010001 挂绳停滞 bug（rest_in_map 要求离绳站上 (-1180, -35) 台面 x >= rest_x - 100）、移除 Lv.21+ 回跑射手村并独立扫描 Tab-1 药水（rig-3 / rig-4 实机闭环验证零死亡）。",
-    "3.1.1 用户可直接使用 6.32 MiB 轻量增量补丁 WenRouMaoXian-3.1.2-Patch.exe 快速升级；3.1.0 及更早版本自动选择全量安装包 WenRouMaoXian-3.1.2-Setup.exe。"
+    "接入 public_catalog_v1/manifest.json 与 POST /api/ai-trajectory/prior 运行时校验切换接口，切换时即时校验 WML1 魔数与校验和并刷新 load_default_prior()。",
+    "通过 python -I 拦截 torch/numpy/scipy/sklearn/pandas 零依赖隔离校验及 61/61 轨迹与 UI 回归测试，且保留此前 v3.1.2 幻影数字题渲染掩码兜底与 103010001 坠落主义闭环续航修复。"
   ],
-  "notes": "## 温柔冒险 3.1.2（幻影数字题渲染掩码只读兜底 + `103010001` 坠落主义闭环续航修复）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.2-Patch.exe`（`6.32 MiB`）；`3.1.0` 及更早版本（因含 `3.1.1` 原生 `.dll`/`.exe` 更新）将自动选择全量原地升级安装包 `WenRouMaoXian-3.1.2-Setup.exe`（自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\n### 🛡 幻影数字题渲染掩码兜底（Fail-Closed）\n- **新增 `dev_modules/illusion_glyph_fallback.py`**：集成从目标内存提取的 160 组真实 960-bit 字形模板及 `MASK_DIMENSIONS`（`256×256` / `750×500`）识别与读取接口。\n- **惰性无侵入接入 `dev_modules/anti_macro_illusion.py` / `anti_macro_illusion_hook.py`**：仅当 `f0cb` 失效（`matched_index is None`、`text_array_mismatch=True` 或 `not data0_ok`）且 `Text[]` 为 4 个互异数字 `'0'..'9'` 时才读取渲染器 `+0xD8 -> +0x10 Byte[]`；正常 `f0cb` 路径零额外 DMA 耗时。\n- **类名校验与严格阶段门控**：支持 `DIGIT_RENDERER_CLASS`（`b64a6357...`）与 `Byte[]` 类名校验；倒计时（`float_f4 > 0` / `flag_115 != 0`）、过渡态（`float_f8 > 0`）、完成态（`flag_116 == 1`）、不可交互、`peak == 0`、`confidence < 0.90` 或 `margin < 0.065` 时严格 Fail-Closed（`clickable=False`）。\n\n### 🚀 `103010001` 坠落主义闭环续航与定台攻击修复\n- **移除 Lv.21+ 回跑射手村并优化原地回血**：`dev_modules/starter_leveling_1to21.py` 改走 `rest_in_map` 顶层台面回血（`72%` 撤退 / `90%` 恢复），独立扫描 Tab-1 药水。\n- **修通 `rest_in_map` 挂绳停滞与下打范围不足**：`dev_modules/classic_leveling_runner.py` 要求离绳且站上 `(-1180, -35)` 台面 `x >= rest_x - 100` 才停步回血；0 红药锁上层安全箱 `(-1312, 172)` + `0.6s` 快检，并将 `103010001` 远程技能下发 `range_override min_x=0, max_x=265, up_y=85, down_y=85`。\n\n### 文件校验（SHA-256）\n```text\n9c2fae440466074f2ebc77addebaefe96abdc962992487a9816d9cb5c26ca222  WenRouMaoXian-3.1.2-Setup.exe\nfbd755e057bc22adfac4aaa49201317e450b84972b1160d60256e45d30e67576  WenRouMaoXian-3.1.2-Patch.exe\n```\n",
+  "notes": "## 温柔冒险 3.1.3（20 组 Flow Matching 轨迹模型库上线）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` / `3.1.2` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.3-Patch.exe`（`6.59 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.3-Setup.exe`（自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\n### 🚀 20 组纯标准库 Flow Matching 轨迹模型选择器（Public Catalog v1）\n- **默认保留**：现网基准 `pc_flow_prior_v1.bin`（`m03_crisp_dit`）。\n- **主力均衡 / 低检出推荐（7 项）**：`m01_gen_resnet`、`m05_boun_unet`、`m14_multi_dit`、`m20_left_fm`（`RF(all)=0.9111 / RF(slice)=0.8842`）、`m10_arc_resnet`、`m03_sapi_resnet`、`m02_crisp_dit`。\n- **风格特化（13 项）**：涵盖晚峰对称 `m19_latepeak_fm`（`RF(slice)=0.9175`）等全部其余 13 组风格模型；全目录 20/20 模型纯标准库加载、0 个残留弱实验项。\n- **热切换接口**：实例子页「AI 轨迹与拟人」新增分组下拉与实时参数预览，调用 `POST /api/ai-trajectory/prior` 即时校验并切换当前先验。\n\n### 文件校验（SHA-256）\n```text\na4e54000d366703da74352bcda5464b62a7f2e51e5b618a36ac73009cbf26857  WenRouMaoXian-3.1.3-Setup.exe\n07f9c1b5cb07a6ba5acc36a2f534d5db710cb6886768ceda2a1464b963953cbb  WenRouMaoXian-3.1.3-Patch.exe\n```\n",
   "patch": {
-    "name": "WenRouMaoXian-3.1.2-Patch.exe",
-    "size": 6631111,
-    "sha256": "fbd755e057bc22adfac4aaa49201317e450b84972b1160d60256e45d30e67576",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.2/WenRouMaoXian-3.1.2-Patch.exe",
+    "name": "WenRouMaoXian-3.1.3-Patch.exe",
+    "size": 6910093,
+    "sha256": "07f9c1b5cb07a6ba5acc36a2f534d5db710cb6886768ceda2a1464b963953cbb",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.3/WenRouMaoXian-3.1.3-Patch.exe",
     "mirror_urls": []
   },
   "full": {
-    "name": "WenRouMaoXian-3.1.2-Setup.exe",
-    "size": 27706717,
-    "sha256": "9c2fae440466074f2ebc77addebaefe96abdc962992487a9816d9cb5c26ca222",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.2/WenRouMaoXian-3.1.2-Setup.exe",
+    "name": "WenRouMaoXian-3.1.3-Setup.exe",
+    "size": 28008131,
+    "sha256": "a4e54000d366703da74352bcda5464b62a7f2e51e5b618a36ac73009cbf26857",
+    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.3/WenRouMaoXian-3.1.3-Setup.exe",
     "mirror_urls": []
   }
 }
