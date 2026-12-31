@@ -1,9 +1,18 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.1.3**（Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.3-Setup.exe` / `温柔冒险-3.1.3-Setup.exe`；`3.1.1+` 增量补丁：`WenRouMaoXian-3.1.3-Patch.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.1.4**（Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.4-Setup.exe` / `温柔冒险-3.1.4-Setup.exe`；`3.1.1+` 增量补丁：`WenRouMaoXian-3.1.4-Patch.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` / `3.1.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
+
+## v3.1.4 (2026-12-31)
+
+### 适配 12-31 客户端 `3.0.1(1d0a9ad1bd)`、修复 `memsight_bridge` 分块读取与默认关闭幻影反宏钩子
+
+- **`[12-31 客户端适配]` 新增 `3.0.1(1d0a9ad1bd)`（`build_id=0ce5cc0284f4dc2ebffcf1d2709811688db72f58c2c46dc41e4ffb6fcb1cfd3e`）已验证偏移、profile 与 seed 数据**：同步更新 `modules/offset_bundle.json`、`modules/offset_profiles.json`、`dev_modules/ext_offsets_bundle.json`、`dev_modules/offset_bundle_seed.json`、`dev_modules/offset_profiles_seed.json` 与 `dev_modules/offset_bundle_builder.py`。
+- **`[DMA 读取稳定性]` 修复 `memsight_bridge.py` 分块读取截断问题**：将 `_ADAPTER_CHUNK_BYTES` 由 `4 * 1024 * 1024`（4 MiB）调整为 `512 * 1024`（512 KiB），避免 `kvm_fast` 4 MiB `FLAG_ZERO_PAD` 读取跨越稀疏 `.data` 页空洞时返回截断 `cnt` 并零填充后续有效单例槽位。
+- **`[反宏幻影钩子开关]` 新增 `WM_ANTI_MACRO_ILLUSION_ENABLED` 环境变量显式开关（默认关闭）**：`dev_modules/anti_macro_illusion_hook.py` 提供 `is_illusion_hook_enabled()` / `install_anti_macro_illusion_hook_if_enabled()`，`app.py` 改为按需挂载并补充回归测试 `tests/test_anti_macro_illusion.py`。
+- **发布说明**：`3.1.1` / `3.1.2` / `3.1.3` 用户推荐轻量补丁 `WenRouMaoXian-3.1.4-Patch.exe`（`6.59 MiB`）；`<= 3.1.0` 自动走全量 `WenRouMaoXian-3.1.4-Setup.exe`（`26.72 MiB`）。
 
 ## v3.1.3 (2026-12-31)
 
