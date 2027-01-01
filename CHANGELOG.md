@@ -1,29 +1,74 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.1.6**（Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.6-Setup.exe` / `温柔冒险-3.1.6-Setup.exe`；`3.1.1+` 增量补丁：`WenRouMaoXian-3.1.6-Patch.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.1.8**（界面显示：`温柔冒险 3.1.8`；Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.8-Setup.exe`；支持 `3.1.1+` 使用轻量增量补丁包 `WenRouMaoXian-3.1.8-Patch.exe`；`<= 3.1.0` 自动走全量 `Setup.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` / `3.1.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
 
 ---
 
+## v3.1.8 (2027-01-01)
+
+### 默认回城卖物与锁物保护、全队「只退游戏不关机」定时休息弹窗、地铁 4 区大幽灵路径修复、移除低血停攻拦截（完整包含 v3.1.7 WZJS 攻击范围包）
+
+- **`[通用底层]` 全队默认「只退游戏、不关机」（`control_panel/power_cycle_scheduler.py`、`control_panel/panel.html`）**：
+  - `PowerCycleConfig` 新增 `close_game_only: bool = True`（已同步普通版 `18900` 与废弃都市版 `18910`），停机/开机阶段跳过 `systemctl stop/start stealth-vm@<vm>`，保持 VM 与桌面常驻；
+  - `18900` 控台顶部菜单新增「定时关机 / 重启…」弹窗（`#powerCycleModal`），支持循环开关机时长、固定维护窗口、关机前自动卖物与「仅退游戏不关机」勾选配置。
+- **`[普通版专属]` 回城药店默认自动出售未锁定装备/材料（`dev_modules/cross_map_travel_hook.py`）**：
+  - `DEFAULT_CONFIG["auto_sell_unprotected_equips"]` 与 `DEFAULT_CONFIG["auto_sell_unprotected_etc"]` 默认设为 `True`，未锁定的装备（Tab 0）与材料（Tab 3）回城自动出售，严格保留 `equip_sell_whitelist_ids`、`protected_item_ids`、卷轴、任务物品、绑定药水与飞镖。
+- **`[普通版专属]` 地铁一号线<第4地区>（`103000105` / 大幽灵）路径与防抖修复（`dev_modules/platform_mode_hook.py`、`dev_modules/stuck_key_recovery_hook.py`、`dev_modules/motion_stability_hook.py`）**：
+  - 收紧底层铁轨 `has_upper` 抢锁条件（增加 `abs(m.x - player.x) <= 680.0` 横向距离上限）；
+  - `_resolve_subway_vertical_goal_y` 在 `walk`/`teleport` 中间态同向更近时优先取 `raw_dest_y`，防多层叠板跳过中间目标层；
+  - 将 `waypoint_tolerance < navigation_walk_gap` 到达容差兜底扩展至 `free_platform` / `platform_center` / `work_platform_center`。
+- **`[普通版专属]` 移除因血量停止攻击拦截（`dev_modules/box_fast_attack.py`、`tests/test_box_fast_dk_precast.py`、`tests/test_pickup_master_toggle_and_combat_opt.py`）**：
+  - 删除 `_can_strike_now` 中 `if not _is_lightspeed(config) and _needs_urgent_heal(...)` 的停攻门控，龙咆哮（`1311006`）等技能在未开 0 帧模式下也不再因掉血停止攻击（自动吃药/加血本身逻辑保留）。
+
+---
+
+## v3.1.7 (2027-01-01)
+
+### 客户端 WZJS 技能范围全量同步 + 自动等级检测、地铁垂直瞬移防反弹、小路灯 3.0.1 偏移自愈、诊断记录一键清理与跨面板硬锁/钱庄桥接修复
+
+- **`[客户端 WZJS 真实技能范围与自动等级检测]` 全量同步 3.0.1 客户端实测技能范围表并自动按角色实时技能等级切换档位（`dev_modules/skill_catalog.json`、`dev_modules/skill_range_hook.py`、`dev_modules/auto_ap_sp_hook.py`）**：
+  - 依据 3.0.1 客户端 Addressables WZJS v6 解包真值全量更新 30 个显式范围技能的 `lt/rb`/`range`/`mob_count`/`directional`，并为随等级变化技能生成分段 `level_ranges`（如 `2301002` 群体治愈 1–15 级 `250/150/150` → 16–30 级 `300/200/200`、`2311004` 圣光 150→160→170、`1311001` 枪连击、`1311006` 龙咆哮等）；
+  - 新增 `_resolve_level_meta()` 自动从只读 DMA `CharacterData+0x50` 已学技能等级实时匹配档位，升级加点瞬间同步，无需手动输入等级；并在接口 `slot_envelopes` 透出 `skill_level`。
+- **`[祭祀地铁上下反复瞬移根治]` 补齐垂直瞬移防过冲、反转冷却退避与同层清怪粘性（`dev_modules/stuck_key_recovery_hook.py`、`dev_modules/monster_skill_routing_hook.py`）**：
+  - 阻断 `_v205_teleport_transfer` 越界回落原生垂直瞬移绕过防反弹的问题，修正活跃路点与最终路点异号冲突；
+  - 新增通用垂直反转冷却（`up ↔ down` 退避 `2.5s → 5.0s → 8.0s`，同向多段爬层仍允许 `0.65s` 连跳）并强化同层近怪与当前目标粘性。
+- **`[小路灯 3.0.1 新客户端自愈 & 攻击范围路由修复]`（`dev_modules/cross_map_travel_hook.py`、`dev_modules/monster_skill_routing_hook.py`、`dev_modules/skill_range_hook.py`、`dev_modules/classic_leveling_runner.py`）**：
+  - 适配 12-31 新客户端 `0ce5cc02` `Scene` 基类偏移 `+24`，为 `street_lamp.LampReader.sample` 的 `"Npc"` 与 `"LayerModal"` 增加多偏移探测、`_named_game_object_fields` 与 `Transform` 子节点回退缓存；
+  - 修复分怪路由扫描截断（改读真实技能包络 `max_x`、放宽纵向截断至 `450px`）、补全 `_combat_approach_point`/`_select_nearest_attack_target`/`_only_dying_in_reach` 非对称纵距支持，并限定 `103010001` `range_override` 仅作用于 `attack_key` 槽位。
+- **`[运行记录一键清理修复]` 根治诊断页「导出 / 清理」按钮自递归爆栈且无清理接口（`dev_modules/wenrou_gi_shell_js_p2.py`、`dev_modules/macro_api_hook.py`）**：
+  - 拆分「导出诊断包」与「清理记录」两个按钮，新增 `POST /api/diagnostics/local/clear` 安全清盘接口与多机共享目录低频 `lstat` 状态协同清零。
+- **`[跨面板硬件锁与钱庄桥接修复]`（`dev_modules/cross_panel_hw_lock.py`、`control_panel/server.py`、`scripts/cross_panel_banker_bridge.py`）**：
+  - 新增 `%APPDATA%\WenRouShared\hw_locks` 跨面板硬件互斥锁与 `409` 冲突保护；修复 `StdlibHttpClient` 按 origin 独立从 `GET /` 获取并隔离 `wm_session_token`（根治 `:18900`/`:18910` 403 报错），并在 `pre_shutdown` 提前将 `rig-13` 回城移交至 `:18910`。
+
 ## v3.1.6 (2026-12-31)
 
-### 坠落主义无红药全箱下层放行 & 沉底安全回血 + 抓绳防飞出 + 10万–20万买药门槛 + Tab4卖垃圾对齐
+### 坠落主义 `103010001` 全木箱无红药放行 & 最底层安全回血、抓绳防二段跳飞出、`tab=4` 卖垃圾对齐与 `10万–20万` 金币买药门槛
 
-- **坠落主义 `103010001` 全木箱下层放行与最底层安全区回血**：无论有无红药均放行全部 3 个安全高台木箱清怪；`rest_in_map` 在 `y >= 380` 改前往最底层安全地面 `(-950, 786)` 原地回血且途中保持攻击自保，到达安全位后再停打；复活回废都低血须先回满安全线再出城。
-- **抓 `1号绳 (-1333)` 防左二段跳飞出**：地面靠近向上绳索停滞时改用 `_safe_rope_grab_nudge`（`up` 轻步对齐 + 垂直单跳），不再向左二段跳飞出箱子掉入怪堆。
-- **微额补药限定射手村 + `10万–20万` 自动买药门槛**：微额补药与穷鬼卖垃圾补药仅在射手村阶段（`Lv.<21`）执行，后期不再低金币折腾回城；买药门槛支持 `100,000–200,000+`（默认 `200,000`），推荐预设取消自动勾选微额补药。
-- **商店 `tab=4` 卖垃圾对齐 & `PageUp` 自动从青苹果升级橙水**：当商店 UI 显示 `4031801`/`4161001` 导致过滤数量少于 UI 行数时自动切换未过滤 DP 锚点对齐（严格保护绝不误卖），并支持将 `PageUp` 上的 `201xxxx` 食物自动升换为橙水 `2000001`。
-- **发布说明**：`3.1.1` ~ `3.1.5` 用户推荐轻量补丁 `WenRouMaoXian-3.1.6-Patch.exe`；`<= 3.1.0` 自动走全量 `WenRouMaoXian-3.1.6-Setup.exe`。
+- **`[坠落主义 103010001 下层放行与安全兜底]` 取消 0 红药下层限制、增设最底层安全区原地回血并修复抓绳飞出（`dev_modules/classic_leveling_runner.py`、`dev_modules/starter_leveling_1to21.py`、`dev_modules/cross_map_travel_hook.py`）**：
+  - **全木箱放行**：取消 `0` 红药时强制缩回上层/双箱限制，有无红药均放行使用全部 3 个安全箱台（`(-1312, 172)`、`(-1694, 437)`、`(-966, 438)`）下层清怪；
+  - **下层就近沉底安全回血 + 不提前熄火**：`rest_in_map` 在 `y >= 380` 触发时改前往最底层安全地面 `(-950, 786)`（`y >= 650`）回血，不再关闭攻击横穿两层怪堆爬顶；且仅在真正站上顶部安全杆（`y=-35`）或最底层安全区（`y>=650`）后才停止攻击；在 `103000000` / `103000002` 无红药复活后须回血至安全线（`92%`）再出门；
+  - **抓 `1号绳 (-1333)` 防左二段跳飞出**：在 `_maybe_recover_travel_stagnation` 对地面贴近向上绳索的停滞改走 `_safe_rope_grab_nudge`（按住 `up` 轻量对齐 + 垂直单跳），彻底消除 `(-1314, 172)` 滞留 5s 后左二段跳越过 `x=-1365` 掉进底层怪堆的问题。
+- **`[微额补药限定射手村 + 10万–20万买药门槛]` 杜绝穷鬼频繁往返回城买 1 瓶药（`dev_modules/starter_leveling_1to21.py`、`control_panel/panel.html`、`dev_modules/wenrou_subpage_panels.py`、`dev_modules/wenrou_gi_shell_js_p2.py`）**：
+  - 限定 `微额补药` 与 `缺钱卖垃圾再买药` **仅在射手村阶段（`Lv.<21` 且 `1000xxxxx`）执行**，离开射手村 / `Lv.21+` 彻底禁用微额买药；
+  - `min_restock_mesos` 默认保持 `200,000`（`20万`），支持面板配置低至 `100,000`（`10万`）并在双端 UI 暴露输入项，同时将多控「填入推荐预设」中的 `allow_starter_micro_restock` / `sell_before_restock_when_poor` 改为默认 `false`。
+- **`[商店 Tab 4 卖垃圾修复 & PageUp 主红药位自动升级]`（`dev_modules/cross_map_travel_hook.py`、`dev_modules/multi_potion_catalog.py`）**：
+  - **商店 `tab=4`（其他栏）兜底对齐**：保留默认隐藏过滤同时，当商店实际展示出 `4031801` 路卡斯的推荐书 / `4161001` 新手指南等物品导致 `ui_rows > filtered` 时，自动切换未过滤 DP 锚点匹配（严格误差门控并禁用盲目移位点击），`4031801`/`4161001` 仅作行对齐锚点绝不出售；
+  - **主红药键升级**：当 `PageUp` 占着青苹果等食物（`201xxxx`）而背包/副键已有橙水（`2000001`）时，自动把橙水升换到 `PageUp`。
 
 ## v3.1.5 (2026-12-31)
 
-### 龙骑光速刷新学习与逐条 `UIScreenMsg` 抢怪首刀精准判定 + `103010001` 坠落主义智能换台
+### 龙骑光速刷新学习与逐条 `UIScreenMsg` 抢怪首刀精准判定、以及 `103010001` 坠落主义智能上下换台修复
 
-- **龙骑光速（`dragon_knight_lightspeed_enabled`）刷新学习与预出手闭环**：新增 `dk_respawn_predictor.py` 融合全图波次周期中位数与刷怪簇死亡 CD，按 `(map_id, channel)` 持久化并支持同图未见频道热启动，清窗期在 `T_spawn - lead_ms` 自动完成方向技预转身或全屏技抢怪预出手。
-- **逐条 `UIScreenMsg(Clone)` 经验词条直读 + `>50%` 怪库首刀判定**：新增 `ui_screen_msg_reader.py` 与 `dk_mob_exp_catalog.py`，单批次 12 项轻量读取 `得到经验值 (+XX)` 并自动剥离 `组队加经验(+X)`，内置王冠之地 `211040001`（如 `6130103` 企鹅王 `EXP=220 → >110`）、雪人谷 `211040101`（含 `7130102` `0 EXP` 合体拆分怪豁免）、巨人之林 `105040306` 等 72 组怪物数据，光速期总经验轮询提速至 `0.25s`。
-- **`103010001` 坠落主义箱台防卡死导航与智能换台修复**：加固 `drop_launch` 与 `jump_landing` `22px` 窄台中段起落保护、路由优先宽体中段 `P66`/`P60`、禁止空中切台及补齐 `cross_map_point` `segment`；放宽上空下有与跨层压制切台，健康血量自动切换安全木箱并在 `0` 红药无魔法盾时收敛至绳索直连双箱、低血 `<=80%` 提前锁回上层。
-- **`103010000` 赴坠落主义走廊防折返死循环修复**：处于 `103010000` 主动前往 `103010001` 爬绳途中挨打低血/空蓝时不再下跳倒跑 `3,356px` 撤回废都（仅贴近 `top00` 入口 `x >= 600` 且 `hp_pct < 28%` 危急时才撤退），直接继续爬进 `103010001` 顶部安全杆 `(-1180, -35)` 原地回血。
-- **发布说明**：`3.1.1` ~ `3.1.4` 用户推荐轻量补丁 `WenRouMaoXian-3.1.5-Patch.exe`（`6.61 MiB`）；`<= 3.1.0` 自动走全量 `WenRouMaoXian-3.1.5-Setup.exe`（`26.74 MiB`）。
+- **`[龙骑光速 · 刷新预测与逐条抢怪首刀归因]` 新增 `dev_modules/dk_respawn_predictor.py`、`dev_modules/ui_screen_msg_reader.py`、`dev_modules/dk_mob_exp_catalog.py`，升级 `dev_modules/box_fast_attack.py`、`dev_modules/dma_pacing_hook.py` 与双端监控状态展示**：
+  - **双层混合刷新学习**：融合全图波次脉冲中位节拍与刷怪簇死亡 CD，按 `(map_id, channel)` 持久化到 `%APPDATA%\温柔冒险\dk_respawn_patterns.json`，切进同图未见频道自动热启动并在清窗期于 `T_spawn - lead_ms` 闭环自校准抢怪预出手；兼容方向技能先转身再攻击与对称全屏技（如 `1311006` 龙咆哮），光速战斗期跳过常规急回血打断。
+  - **`UIScreenMsg(Clone)` 逐条浮动经验词条直读 + 怪物基础经验 `>50%` 首刀判定**：缓存 `UIScreenMsg(Clone)` 6 槽 `UnityEngine.UI.Text (+0xE8 m_Text)` 仅单批次 12 项轻量探针读取，精准识别 `得到经验值 (+XX)` 并自动剥离 `组队加经验(+X)` / `获取金币 (+XX)`；内置王冠之地 `211040001`（如 `6130103` 企鹅王 `EXP=220 → >110`）、雪人谷 `211040101`（含 `7130102` `EXP=0` 合体拆分怪豁免）、巨人之林 `105040306` 及 72 组已核验怪物数据库，对总经验回退并将龙骑光速期间 `CHARACTER_PROGRESS_INTERVAL_SECONDS` 从 `2.0s` 提速至 `0.25s`，杜绝延迟超时与多怪尾刀相加误判。
+  - **轻量化状态徽章**：仅在单机版主面板（`dev_modules/theme_branding_hook.py`）与多控顶部摘要栏（`control_panel/panel.html` + `server.py`）新增紧凑型预判状态徽章。
+- **`[坠落主义 103010001 箱台导航防卡死与智能上下换台]` 根治下跳掉穿 `y=497`、窄缘起跳失败与空中误切台（`dev_modules/motion_stability_hook.py`、`dev_modules/smooth_motion_hook.py`、`dev_modules/cross_map_travel_hook.py`、`dev_modules/classic_leveling_runner.py`、`dev_modules/fallingism_stand_selector.py`）**：
+  - 加固 `sg1_platform_motion.drop_launch` 与 `jump_landing` 窄台中心夹紧（`22px` 内缩中段）、`harden_103010001_crate_edges` 路由强制走宽台中心段 `P66 (-1689)` / `P60 (-961)`（避开 `12px/23px` 窄端片），并在 `_density_update_anchor` / `_density_return_choice` 禁止空中切台、为 `103010001` `cross_map_point` 补齐 `segment=76` 解析；
+  - 配合安全箱台路由与 `fallingism_stand_selector` 放宽触发条件：健康血量（`hp_pct > 80%`）下开放下层木箱智能切换（`0` 红药且未开魔法盾时仅使用直连 3 号绳的 `(-1312, 172)` ↔ `(-966, 438)` 双安全箱），`0` 红药且 `hp_pct <= 80%` 时提前锁回 `(-1312, 172)` 临近 1 号绳回血；
+- **`[103010000 赴坠落主义走廊防折返死循环]` 修复前往 `103010001` 爬绳途中挨打低血/空蓝反向回城问题（`dev_modules/starter_leveling_1to21.py`、`dev_modules/classic_leveling_runner.py`、`dev_modules/multi_potion_router_hook.py`）**：
+  - 处于 `103010000`（废都南方工地）且 `cross_map` 正在主动前往 `103010001` 时，屏蔽 `55%` 低血与法师空蓝回城打断（仅在仍贴近 `top00` 入口 `x >= 600` 且危急低血 `hp_pct < 28%` 时才撤回 `103000000`），避免半途下跳倒跑 `3,356px` 穿过怪群死循环，直接继续爬入 `103010001` 顶部安全杆 `(-1180, -35)` 原地回血。
 
 ## v3.1.4 (2026-12-31)
 
@@ -32,61 +77,314 @@
 - **`[12-31 客户端适配]` 新增 `3.0.1(1d0a9ad1bd)`（`build_id=0ce5cc0284f4dc2ebffcf1d2709811688db72f58c2c46dc41e4ffb6fcb1cfd3e`）已验证偏移、profile 与 seed 数据**：同步更新 `modules/offset_bundle.json`、`modules/offset_profiles.json`、`dev_modules/ext_offsets_bundle.json`、`dev_modules/offset_bundle_seed.json`、`dev_modules/offset_profiles_seed.json` 与 `dev_modules/offset_bundle_builder.py`。
 - **`[DMA 读取稳定性]` 修复 `memsight_bridge.py` 分块读取截断问题**：将 `_ADAPTER_CHUNK_BYTES` 由 `4 * 1024 * 1024`（4 MiB）调整为 `512 * 1024`（512 KiB），避免 `kvm_fast` 4 MiB `FLAG_ZERO_PAD` 读取跨越稀疏 `.data` 页空洞时返回截断 `cnt` 并零填充后续有效单例槽位。
 - **`[反宏幻影钩子开关]` 新增 `WM_ANTI_MACRO_ILLUSION_ENABLED` 环境变量显式开关（默认关闭）**：`dev_modules/anti_macro_illusion_hook.py` 提供 `is_illusion_hook_enabled()` / `install_anti_macro_illusion_hook_if_enabled()`，`app.py` 改为按需挂载并补充回归测试 `tests/test_anti_macro_illusion.py`。
-- **发布说明**：`3.1.1` / `3.1.2` / `3.1.3` 用户推荐轻量补丁 `WenRouMaoXian-3.1.4-Patch.exe`（`6.59 MiB`）；`<= 3.1.0` 自动走全量 `WenRouMaoXian-3.1.4-Setup.exe`（`26.72 MiB`）。
 
 ## v3.1.3 (2026-12-31)
 
 ### 接入 `public_catalog_v1` 全量 20 组 Flow Matching 轨迹先验模型选择器
 
-- **全量 20/20 纯标准库模型开放切换**：读取 `dev_modules/human_reach/assets/public_catalog_v1/manifest.json`，默认保留现网 `pc_flow_prior_v1.bin`，按「默认保留」「主力均衡 / 低检出推荐（7 项，含 `m20_left_fm`）」「风格特化（13 项，含 `m19_latepeak_fm`）」分组开放切换（目录零残留弱实验项）。
-- **控制页 UI 与运行态校验切换**：实例子页「AI 轨迹与拟人」新增分组下拉框与指标预览，通过 `POST /api/ai-trajectory/prior` 校验并实时切换 `load_default_prior()`。
-- **发布说明**：`3.1.1` / `3.1.2` 用户推荐轻量补丁 `WenRouMaoXian-3.1.3-Patch.exe`（`6.59 MiB`）；`<= 3.1.0` 自动走全量 `WenRouMaoXian-3.1.3-Setup.exe`。
+- **`[AI 轨迹与拟人 UI/运行态切换]` 完整接入 20/20 纯标准库轨迹先验模型库（`dev_modules/human_reach/ml_traj_policy.py`、`dev_modules/ai_trajectory_hook.py`、`dev_modules/wenrou_subpage_panels.py`、`dev_modules/wenrou_gi_shell_js_p2.py`）**：
+  - 读取 `dev_modules/human_reach/assets/public_catalog_v1/manifest.json` 全部 20 组 Flow Matching 模型（含替代旧 `cvae/mdn` 的 `m19_latepeak_fm` [`RF(slice)=0.9175`] 与 `m20_left_fm` [`RF(slice)=0.8842 / RF(all)=0.9111`]，目录零 `cvae/mdn` 残留）；
+  - 默认保留现网基准 `pc_flow_prior_v1.bin`（`m03_crisp_dit`），子页「AI 轨迹与拟人」新增分组选择器（默认保留 1 项 + 主力均衡/低检出推荐 7 项 + 风格特化 13 项），支持 `POST /api/ai-trajectory/prior` 实时校验切换 `load_default_prior()` 运行态先验；
+  - 新增 `tests/test_public_catalog_v1_ui_and_switching.py`，并通过 `python -I` 零依赖隔离校验（20/20 全过）及 61 项轨迹/UI 回归全绿。
 
 ## v3.1.2 (2026-12-31)
 
 ### 幻影数字题渲染掩码只读兜底 + `103010001` 坠落主义闭环续航与定台攻击修复
 
-- **新增 `dev_modules/illusion_glyph_fallback.py`**：集成 160 组真实 960-bit 模板与 `MASK_DIMENSIONS`（`256×256` / `750×500`）渲染掩码识别算法，支持渲染器类哈希（`b64a6357...`）与 `Byte[]` 类名校验。
-- **惰性无侵入接入 `dev_modules/anti_macro_illusion.py` / `anti_macro_illusion_hook.py`**：仅在 `f0cb` 失效（`matched_index is None` / `not data0_ok` / `text_array_mismatch=True`）且 `Text[]` 为 4 个互异数字 `'0'..'9'` 时触发，正常 `f0cb` 链路零额外 DMA 读取；阶段门控与 Fail-Closed 严格保留。
-- **`103010001` 坠落主义续航与定台攻击修复（`starter_leveling_1to21.py`、`classic_leveling_runner.py`）**：移除 Lv.21+ 回跑射手村、修复 `rest_in_map` 挂绳停滞 bug（必须离绳站上 `(-1180, -35)` 顶层台面 `x >= rest_x - 100`）、0 红药锁上层安全箱 `(-1312, 172)` 并发放 `range_override max_x=265, up_y=85, down_y=85` 解决 `down_y=50 < 59px` 站台不打怪问题，同步独立扫描 Tab-1 药水。
-- **发布说明**：`3.1.1+` 用户推荐轻量补丁 `WenRouMaoXian-3.1.2-Patch.exe`；`<= 3.1.0` 自动选择全量安装包 `WenRouMaoXian-3.1.2-Setup.exe`。
+- **`[反宏幻影数字题兜底]` 新增渲染器字形掩码识别与只读兜底（`dev_modules/illusion_glyph_fallback.py`、`dev_modules/anti_macro_illusion.py`、`dev_modules/anti_macro_illusion_hook.py`）**：
+  - 集成从目标内存恢复的 160 组真实 960-bit 模板与 `MASK_DIMENSIONS`（`256×256` / `750×500`）识别算法；
+  - 严格仅在主路径 `f0cb` 失效（`matched_index is None` / `not data0_ok` / `text_array_mismatch=True`）且 `Text[]` 恰好为 4 个互异数字 `'0'..'9'` 时惰性触发，**正常 `f0cb` 链路零额外 DMA 读取与零回归**；
+  - 支持渲染器类哈希（`b64a6357...`）与 `Byte[]` 类名校验防指针错位误读，内置摘要结果缓存避免 200ms 轮询重复扫描；
+  - **严禁绕过阶段门控**：仅在 `flag_116 == 0`、`float_f8 <= 0.0`、`float_f4 <= 0.0`、`flag_115 == 0` 且按钮 `interactable == True`、置信度 `>= 0.90` 且 `margin >= 0.065` 时允许 `clickable=True`，并记录 `answer_source = "glyph_mask_fallback"` 与 `glyph_fallback` 诊断字段；
+  - 新增单元测试 `tests/test_anti_macro_illusion_glyph_fallback.py` 覆盖 `256×256` / `750×500` 识别、阶段门控与 Fail-Closed 边界。
+- **`[自动冲级与坠落主义续航]` 修复 `103010001` 挂绳回血停滞、下打范围不足与 Lv.21+ 回跑射手村（`dev_modules/starter_leveling_1to21.py`、`dev_modules/classic_leveling_runner.py`、`tests/test_v311_fallingism_sustain_and_stands.py`）**：
+  - 移除 Lv.21+ 回退射手村逻辑，`103010001` 改走 `rest_in_map` 顶层台面原地回血（`72%` 撤退 / `90%` 恢复），并修复挂绳停滞（要求离绳且站上 `(-1180, -35)` 台面 `x >= rest_x - 100`）；
+  - 0 红药锁上层安全箱 `(-1312, 172)` + `0.6s` 快检，并将 `103010001` 远程技能下发 `range_override`（`min_x=0, max_x=265, up_y=85, down_y=85`）解决 `down_y=50 < 59px` 站台不打怪问题；同步独立扫描 Tab-1 药水并补充完整单元测试与实机闭环验证（`rig-3` / `rig-4` 零死亡持续涨经验）。
 
 ## v3.1.1 (2026-12-31)
 
-### 测谎稳定性修复 + `:18900` HTTP/SSE 防泄漏 + Rust DEFLATE 压缩（全量 `Setup.exe`）
+### 反宏幻影/扫描器/日志过滤加固、200ms 空闲轮询恢复、HTTP 线程池与 SSE 防泄漏、`HLM_RUST_DMA` 灰度回退及原生 Rust 组件同步
 
-- **测谎全栈对等与稳定性加固**：
-  - `modules/anti_macro_*.pyc` 保持原版一致，测谎内存读取严格透传 `fresh=True` → `FLAG_FRESH (0x01)` 绕过 4KB LRU 页缓存；
-  - `dev_modules/anti_macro_offset_scanner.py` 回迁 `raw_u32 != 0` 全零槽位保护，修复偏移扫描误判；
-  - `dev_modules/anti_macro_illusion_hook.py` 补齐重试耗尽/硬超时转 `blocked`、`(source_id, round, data0_ptr)` 点击态隔离、`_reset_activation` 状态清理、KMBox 瞬态异常退避，并保留 `_release()` 原始异常原因；
-  - `dev_modules/dma_pacing_hook.py` 将空闲期 `_wrapped_sample_anti_macro_ui` 节流从 `1.0s` 恢复为 `~200ms`（避免超过 `stale_snapshot_ms=500`）；
-  - `dev_modules/anti_macro_log_filter.py` 修复 `"失败"` 误拦 `"UIManager 根地址校验失败"`，并补齐 4 MiB `.1` 原子 UTF-8 轮转。
-- **控制面与 `HLM_RUST_DMA` 灰度加固**：
-  - `control_panel/server.py` 回迁 `:18910` `_PanelHTTPServer` 可复用线程池、SSE `detach_current_worker()`/`close_connection = True` 与 `/api/instances` 1s 短缓存；
-  - `dev_modules/kvm_fast_client.py` 修复 `_V4DmaAdapter.reopen()` 锁/状态重置与 `read_batch()` 协议回退及跨页 zero-pad 恢复，`wenrou_v4_bridge.py` 补齐 `read_batch_compact` 请求去重；
-  - `server.py` 与 `scripts/restart_panel_silent.ps1` 新增按机台 `HLM_RUST_DMA` 灰度与一键纯 Python 回退，并改用直写 `HKCU:\Environment` 注册表消除 `WM_SETTINGCHANGE` 卡死。
-- **Rust 原生组件与业务修复**：
-  - 随包同步 `wenrou_ffi.dll`（`922,624` B，纯 std Rust Zlib DEFLATE 压缩）与 `wenrou-server.exe`（`3,620,352` B，收紧 `ext_offsets_bundle.json` 校验）；
-  - 恢复 `dev_modules/cross_map_travel_hook.py` VIP 安全绳远程商店分支，并清理全部 `G:\N100_Setup` 外部硬编码路径。
-- **发布说明**：因含原生 `.dll`/`.exe` 与 `web/` 更新，本次仅发布全量原地升级安装包 `WenRouMaoXian-3.1.1-Setup.exe`（`min_patch_from: "3.1.1"`，`patch: null`）。
+- **`[反宏检测与自愈]` 对齐偏移扫描器、幻影测谎钩子、日志过滤与发布保护（`dev_modules/anti_macro_offset_scanner.py`、`dev_modules/anti_macro_illusion_hook.py`、`dev_modules/anti_macro_log_filter.py`、`dev_modules/anti_macro_release_guard.py`）**：
+  - 偏移扫描器过滤 `raw_u32 == 0` 假阳性候选，消除无效编码索引误命中；
+  - 加固幻影测谎钩子端到端链路，新增 `anti_macro_log_filter.py` 并由 `anti_macro_release_guard.py` 统一挂载，过滤高频反宏噪音日志，避免刷屏掩盖关键告警。
+- **`[DMA 调度与日志]` 恢复空闲期 200ms 反宏轮询节拍与 5MB UTF-8 日志轮转（`dev_modules/dma_pacing_hook.py`、`memsight_core/applog.py`）**：
+  - 将空闲引擎（`is_live_engine_idle()`）反宏采样节拍从 `1.0s` 恢复至 `0.20s`（严格低于 `stale_snapshot_ms=500ms`），并修复失活线程判断分支，避免空闲期间反宏快照过期；
+  - `AppLogger` 补充完整年月日时间戳与 `5 MB` UTF-8 单备份轮转（`.1`），防止长跑日志无限膨胀。
+- **`[控制面板与前端]` 回迁 HTTP 线程池与 SSE 泄漏修复、更新统一舰队视图与静默脚本（`control_panel/server.py`、`web/`、`scripts/`）**：
+  - 合入控制面板有界 HTTP 工作线程池与 SSE 连接清理修复，杜绝慢客户端/断连导致的线程或文件描述符泄漏；
+  - 同步 `web/static/fleet_view_unified.js` 及静默启停脚本 `restart_panel_silent.ps1` / `start_wenrou_silent.ps1`，修复无头截图回退。
+- **`[DMA 加速与灰度]` `HLM_RUST_DMA` 按机台灰度门禁、批量去重与自动回退加固（`dev_modules/kvm_fast_client.py`、`dev_modules/wenrou_v4_bridge.py`）**：
+  - 支持按机台控制 `HLM_RUST_DMA` 灰度与故障自动回退至纯 Python 链路；
+  - `WenRouDmaClient.read_batch_compact` 对同批次重复 `(addr, size)` 自动去重并按原序还原，同时移除硬编码旧盘符 `G:\N100_Setup` 资产路径依赖；安装器 `stage` 校验同步断言 `data/wenrou_assets.wrai` 存在。
+- **`[原生 Rust 组件与练级/跨图]` 同步 `wenrou_ffi.dll`（`922,624 B`）、`wenrou-server.exe`（`3,620,352 B`）与 `verdict_cards` 资产，并合入练级/跨图修复**：
+  - 同步纯标准库 Rust Zlib DEFLATE 压缩与严格偏移校验构建的原生二进制及 KPQ 判定卡片素材（`native/win64/assets/verdict_cards/`）；
+  - 同步 `v3.1.0` 以来全部跨图脱困与练级修复（`UIQuestTimer` HUD 过滤、瓶颈边 `route_cooldown` 1.5s 封顶、Lv.21+ 废都 `103010000/103010001` 55% 无红药撤退阈值、VIP 安全绳商店分支与掉落稳定性钩子）。
+
+---
 
 ## v3.1.0 (2026-12-30)
 
-### `wenrou-v4` Rust 原生方案上线（仅分发全量 `Setup.exe`）
+### `wenrou-v4` Rust FFI 核心与原生服务端随包集成、实机灰测对账通过与脱困/HUD 修复合入
 
-- **随包原生动态库与 FFI 桥**：内置 `native/win64/wenrou_ffi.dll`（`526,848` B，39 个导出符号，纯 Release CRT 零外部依赖）与 `dev_modules/wenrou_v4_bridge.py`，优先加载随包 DLL（支持 `WENROU_V4_DLL` / `WENROU_V4_ASSETS_WRAI` 覆盖与旧路径/纯 Python 回退）；`kvm_fast_client.py`（`HLM_RUST_DMA=1`）与 `cross_map_travel_hook.py`（`HLM_RUST_ASSETS=1`）切换为优先调用 `wenrou-v4`。
-- **统一服务端与前端**：随包收录 `native/win64/wenrou-server.exe`（`1,732,096` B）、`web/` 模块化 SSE 前端（9 文件）与 `scripts/start_wenrou_silent.ps1`（`ShowWindow=0` 零弹窗）；安装器升级前安全关闭旧 `wenrou-server.exe`。
-- **灰测验证**：`rig-13` 实机灰测 100% 对账一致，`cargo test 130/130`、`clippy -D warnings` 0 警告、`canary_staging_verify 29/29`，稳态 WS `8.06 MB` / Priv `2.12 MB` / CPU `2.52%`。
-- **发布说明**：因含原生 `.dll`/`.exe`，本次不发布 `Patch.exe`（`min_patch_from: "3.1.0"`），请使用 `WenRouMaoXian-3.1.0-Setup.exe` 原地升级（自动保留 `%APPDATA%` 配置与授权）。并同步合入自 `v3.0.21` 至 `v3.0.38+` 全部修复（HUD 数字节点误判、平层击退防重置、撤退同步竞态、废都/市场与经济优化）。
+- **`[通用底层]` 随包内置 `wenrou-v4` Rust FFI 动态库与加载桥（`native/win64/wenrou_ffi.dll`、`dev_modules/wenrou_v4_bridge.py`）**：
+  - 随安装包内置 `native/win64/wenrou_ffi.dll`（`526,848 B`，39 导出符号，纯 Release CRT 零外部依赖），通过 `dev_modules/wenrou_v4_bridge.py` 优先加载随包 DLL（无需依赖外部 `G:\N100_Setup`），同时支持 `WENROU_V4_DLL` / `WENROU_V4_ASSETS_WRAI` 环境变量覆盖，缺失或加载失败时自动回退旧路径与纯 Python 实现。
+- **`[通用底层]` DMA 批读与跨图资产链路优先切换至 `wenrou-v4` FFI 桥（`dev_modules/kvm_fast_client.py`、`dev_modules/cross_map_travel_hook.py`）**：
+  - `kvm_fast_client.py`（`HLM_RUST_DMA=1`）与 `cross_map_travel_hook.py`（`HLM_RUST_ASSETS=1`）优先走 `wenrou-v4` FFI 桥执行高频内存读取与地图/资产检索，保持现有接口与纯 Python 回退语义不变。
+- **`[通用底层]` 随包内置原生 `wenrou-server.exe`、零构建链 SSE 前端与静默启动脚本（`native/win64/wenrou-server.exe`、`web/`、`scripts/start_wenrou_silent.ps1`）**：
+  - 内置 `native/win64/wenrou-server.exe`（`1,732,096 B`）、`web/` 零构建链模块化 SSE 前端（9 文件：`index.html` 与 `static/` 下 8 个 CSS/JS 模块）以及 `scripts/start_wenrou_silent.ps1`（`ShowWindow=0` 零弹窗静默拉起）。
+- **`[通用底层]` `rig-13` 实机灰测对账与验证门禁 100% 一致**：
+  - Rust 核心测试 `cargo test 130/130`、`clippy -D warnings` 0 警告、`canary_staging_verify` 29/29 全部通过；单机稳态占用 **WS 8.06 MB / Priv 2.12 MB / CPU 2.52%**；安装包 `stage` 阶段新增 5 项必含文件断言与脱网剥离 `PATH` 的 `wenrou_v4_bridge.ffi_version()` 加载冒烟。
+- **`[通用底层与 UI 识别]` 合入 `v3.0.38` 之后的两项关键修复（`01ce631`、`8e6607a`）**：
+  - `01ce631`（`dev_modules/ui_layout_dma_reader.py`、`dev_modules/cross_map_travel_hook.py`）：忽略纯数字 Buff/技能 HUD 节点（如 `2001002`），防止被误判为阻挡性弹窗；
+  - `8e6607a`（`dev_modules/cross_map_travel_hook.py`、`dev_modules/classic_leveling_runner.py`）：防止平层受击击退误重置脱困停滞计时，并阻断撤退途中配置同步覆盖当前撤退状态。
+- **`[普通版专属]` 全量安装包 `Setup.exe` 升级说明（`installer/build_installer.py`、`installer/WenRouMaoXian.iss`）**：
+  - `installer/build_patch.py` 严格禁止打包 `.dll` / `.exe`，因此本次 `3.1.0` 仅分发全量无卸载原地升级包 `温柔冒险-3.1.0-Setup.exe`（不发布 `Patch.exe`）；安装包仅收录 `native/win64/`（不打包 Linux C 源码目录），`StopTargetDirProcesses` 已支持升级前自动停掉 `{app}\native\win64\wenrou-server.exe`。
+
+---
+
+## v3.0.38 (2026-12-30)
+
+### 恢复顶栏测谎入口、根治空蓝挥空气/撤退互打/脱困重置与加固 Lv.21–30 废都链路
+
+- **`[多控台界面]` 恢复主顶栏 `🛡 测谎日志` 直显入口并补全铃铛 `anti_macro` 文案映射（`control_panel/panel.html`）**
+- **`[通用底层与空蓝战斗]` 彻底修复空蓝 `lctrl` 近战继承 280px 魔法双击覆写导致挥空气的 P0 漏洞（`classic_leveling_runner.py`、`skill_range_hook.py`）**：切近战清除 `key_skill_overrides`、增加漂移自愈与 `skill_range_hook` 远程/近战错配保护；大蓝池法师（`mp_max >= 500`）魔法双击退出门槛提至 `100 MP` 消除 3–6s 抖动。
+- **`[撤退与脱困同步]` 根治 `travel_stop` 2.6s 互打、药店中转往返死循环与连续 4 次 `步1/4` 脱困重置（`starter_leveling_1to21.py`、`multi_potion_router_hook.py`、`rig_core_arbiter.py`、`cross_map_travel_hook.py`）**：统一空蓝/脆皮 `52%` 撤退线并禁止 `grind` 取消安全城撤退；补齐 `VICTORIA_SAFE_REST_MAPS` 的射手村集市 `100000100` 与 `traveling_to_shop` 安全相位；脱困后按实时新坐标刷新锚点并加 `2.0s` 冷却防重置。
+- **`[Lv.21–30 废都链路加固]`（`multi_potion_router_hook.py`、`starter_leveling_1to21.py`、`classic_leveling_runner.py`）**：新增 `103010001` 快速撤退保护、统一废都卖物补药有效购买力门槛，低蓝药阶段关闭 `103010001` 高台定点以支持地面正常打怪与顺路拾取金币/材料。
+
+---
+
+## v3.0.37 (2026-12-30)
+
+### 顺路拾取金币、彻底打破空蓝贫穷循环与前序版本审计修复
+
+- **`[通用底层]` 顺路拾取金币与拾取优先级重构（`dev_modules/pickup_priority_hook.py`、`dev_modules/multi_potion_router_hook.py`、`dev_modules/cross_map_travel_hook.py`）**：
+  - 新增零绕路非阻塞 `maybe_opportunistic_meso_pickup`（通过 `engine._pulse` 触发，不打断移动/跨图方向键、主城禁触、遵循用户开关与框选边界），并接入 `resolve_dynamic_potion_routing` 与原地热更新（`hot_reload_cross_map_in_place` 重载并重装 `pickup_priority_hook`）。
+  - 脚下非黑名单金币不再被远处高优先级掉落遮蔽，优化金币拾取半径钳制与黑名单短 TTL（`8s / 6次`）；出枫叶岛自动拾取守卫保持 `selected_loot_include_money=True`。
+- **`[经典练级与经济循环]` 消除空蓝死循环、Lv.21–24 锁死 `100010000` 与 `y=-355` 20s+ 脱困（`dev_modules/starter_leveling_1to21.py`、`dev_modules/classic_leveling_runner.py`、`dev_modules/cross_map_travel_hook.py`）**：
+  - 将微额纯金币补药门槛降至 `1,200m`（有可卖垃圾时优先 `sell_then_restock`，无垃圾时直接 `restock_potions`），消除 `1,200..4,999m` 死区；解除 Lv.21–24 法师 `mesos < 5000 && mp < 10` 数学锁死在 `100010000` 的问题（`>= 6` 瓶蓝药即晋级，有 `>= 1,200m` 先就近补药）。
+  - 补全 `sellable_junk_est_mesos` 保守估值，按 `现金 + 估值` 对齐 `_should_poor_sell_restock`、冷却时长（瞬时失败 `180s`、常规 `240–480s`）与退避提前解除门槛。
+  - 修复低蓝药/无蓝药误开魔法盾 `2001002` 问题（取消非 `100010000` Lv.21+ 旁路，改为 `>=5` 开启 / `<=2` 关闭滞回 + 高危图低血紧急豁免），并同步二次 `_sync_grind_profile` 参数。
+  - 在 `100010000` 低红/低蓝状态将 `combat_region_top` 设为 `-290.0` 直接排除 `y=-355` 两块孤立高台；高台停滞改为 `2.5s` 速降 `down+jump`（孤立高台同层先小幅侧移再下跳，保留实体悬崖 `step 3 -> step 0` 路径）。
+- **`[前序版本审计与底层加固]`（`dev_modules/multi_potion_router_hook.py`、`dev_modules/classic_leveling_runner.py`、`dev_modules/cross_map_travel_hook.py`、`dev_modules/anti_macro_illusion*.py`、`dev_modules/kvm_rig_screenshot.py`）**：
+  - 修复 `multi_potion_router_hook.py` 在 `100010000` 上将空蓝切近战（`lctrl`）强行覆写回 `home/ranged` 导致空挥不打怪的 P0 冲突，并增加 `attack_key/mode` 漂移自愈。
+  - 修复 `v3.0.31` 安全城禁喝药写入 300s LKG 缓存导致出城遇 DMA 抖动时禁喝保命药的 P0 漏洞；对齐 `hunt_map_lv16_21 == 100010000` 全城镇 `80%` 恢复线、Lv.21–24 撤退保护、脆皮/空蓝 `52%` 安全余量及怪物图残留 `selling` 状态不屏蔽紧急撤退。
+  - 修复 `v3.0.33` `UISkillEffectChange(Clone)` 无按钮弹窗无限冻结挂机循环、`v3.0.26` `target_blue=0` falsy 回归、微额买药 `insufficient_mesos` 误锁 30 分钟、以及热更新重绑 `StarterLevelingConfig` 与 `_nsa`。
+  - 修复 `anti_macro_illusion_hook.py` `notice=True` 坐标缩放契约与 `kvm_rig_screenshot.py` Windows 默认桌面句柄泄漏。
+
+---
+
+## v3.0.36 (2026-12-30)
+
+### 抬高城镇顺路补药最低金币/堆叠门槛，消除低收益 720s 冷却锁定
+
+- **`[经典练级与经济循环]` 优化 `_should_poor_sell_restock` 城镇内门槛（`dev_modules/starter_leveling_1to21.py`）**：
+  - 将安全城镇（`in_safe_town`）内触发 `sell_then_restock` 的最低门槛从 `mesos >= 600 or cnt >= 5 or qty >= 25` 调整为 `mesos >= 650 or cnt >= 7 or qty >= 25`（未知明细 fallback `slots >= 7`），防止因仅有 `5` 组零碎 1–2 个材料（总计 7–12 件）+ `340–414` 金币便过早进店、仅购得 2 瓶药水并触发 `720s` 冷却锁定。
+
+---
+
+## v3.0.35 (2026-12-30)
+
+### 安全城休整顺路清包补药与小批药水自动绑键
+
+- **`[经典练级与经济循环]` 低金币回城休整期间自动顺路卖垃圾买蓝药并支持小批绑键（`dev_modules/starter_leveling_1to21.py`）**：
+  - `_should_poor_sell_restock` 感知当前是否已身处安全城镇（`cur_mid in VICTORIA_SAFE_REST_MAPS`，如回城回血中的射手村 `100000000`）：在安全城中只要金币 `>= 600` 或材料 `>= 25` 件 / `>= 5` 格即触发 `sell_then_restock` 就近赴商店（`100000102`）卖材料购入橙/蓝药水，野外则保持防频繁 6 跳门槛（`>= 1200` 金币或 `>= 950` 金币且材料 `>= 38`）；
+  - 新增 `_needs_potion_bind` 助手并在 `Lv.10–21` 与 `Lv.21+` 两条规划路径统一启用：当快捷栏未绑药（`usable <= 0`）且城镇内持有 `>= 1` 瓶（或野外 `>= 3` 瓶）新购药水时即触发 `bind_potions`，修复微额购入 `< 5` 瓶蓝/红药时未触发绑键导致空蓝罚站的问题。
+
+---
+
+## v3.0.34 (2026-12-30)
+
+### 消除 `multi_potion_router_hook` 与 `starter_leveling` 在 45%–50% HP 区间的回城/练级拉锯冲突
+
+- **`[通用底层与经典练级]` 对齐 `_maybe_beginner_fast_retreat` 与 `starter_leveling_1to21` 的 45% 撤退 / 80% 返图阈值（`dev_modules/multi_potion_router_hook.py`、`dev_modules/starter_leveling_1to21.py`）**：
+  - 修复 `multi_potion_router_hook._maybe_beginner_fast_retreat` 在 `100010000` 对 Lv.18–20 无药角色硬编码 `50.0%` 回城与 `85.0%` 解除 `low_hp_no_potion` 告警，导致角色在 `45%–50% HP` 时与 `starter_leveling_1to21`（`rest_hp_pct=45%`、`resume_hp=80%`）相互打架、反复发起并取消 `100010000 <-> 100000000` 跨图移动的问题；
+  - `starter_leveling_1to21.plan_step` 在已进入安全城镇（`in_safe_10` / `in_safe_21`）且 `usable_hp <= 0`、`hp_pct < max(eff_rest_hp, 55.0)` 时自动锁定 `resting_for_hp=True` 保持 `rest_heal` 直至达标返图，杜绝 `47% HP` 无药直接出城。
+
+---
+
+## v3.0.33 (2026-12-30)
+
+### 自动关闭升级技能解锁提示弹窗 `UISkillEffectChange(Clone)`
+
+- **`[UI 识别与弹窗清理]` 修复升级后 `UISkillEffectChange(Clone)` 弹窗滞留画面中心导致跨图停滞的问题（`dev_modules/ui_layout_dma_reader.py`、`dev_modules/npc_shop_actions.py`）**：
+  - `ui_layout_dma_reader._match_shop_layout` 将 `UISkillEffectChange(Clone)` 纳入 `blocking_windows` 文本节点提取与 `text` 拼接，完整读取「祝贺你 升级 ... 等级后 ...」弹窗文案及 `ok_btn` / `close_btn`；
+  - `npc_shop_actions._SAFE_NOTICE_MODAL_WINDOWS` 纳入 `UISkillEffectChange(Clone)` 并补充 `"等级后"` 安全关键词，同时保持 `_UNSAFE_NOTICE_KEYWORDS`（断线/测谎/交易等）严格拒点保护，使练级 runner 在升级瞬间即可自动确认关闭提示框，不再拖到跨图卡墙才触发清理。
+
+---
+
+## v3.0.32 (2026-12-30)
+
+### 优化 Lv.18+ 法师安全低血撤退阈值与避免低金币小包频繁往返 1 瓶药买药循环
+
+- **`[经典练级]` 优化 Lv.18+ `100010000` 安全回血阈值并延后小包低收益往返补药（`dev_modules/starter_leveling_1to21.py`、`dev_modules/classic_leveling_runner.py`）**：
+  - `_effective_no_potion_rest_hp_pct` 与 `_should_mage_oom_retreat` 在 `100010000`（`lv >= 18`）下放宽至尊重 `cfg.rest_hp_pct`（最低 `45%`），`resume_hp` 在 `rest_hp_pct <= 50%` 时从 `92%` 调整为 `80%`，消除每 4-5 分钟 65% HP 撤退坐城 3 分钟导致的经验与路径浪费；并修正在 `100000000` 中转时误用 `85%` 多跳阈值触发 `rest_heal` 的问题；
+  - 新增 `_should_poor_sell_restock`：在 `lv >= 18` 且主练级图为 `100010000` 时，除非金币已达 `>= 1,200`（单次可买成组药水）或背包待卖已满（`>= 10` 组或 `>= 50` 个），否则延后 6 跳 `sell_then_restock` 往返，避免每 12 分钟花 ~150s 仅买 1 瓶药水并把金币清零至 `60..100`；
+  - `classic_leveling_runner._sync_grind_profile` 将 `100010000` 无红药孤立高台 (`Ribbon Pig` `y=-595`) 避让保护扩展至 `Lv.16..24`，避免缺蓝缺药 Lv.21-24 保底法爬上顶部窄台。
+
+---
+
+## v3.0.31 (2026-12-30)
+
+### 禁止在无怪安全城镇/集市/商店内提前喝光刚买的红蓝药水
+
+- **`[通用底层]` 修复刚在杂货店买完药、走出商店在集市/城镇安全区就被 `potion_monitor` 立即喝光（`dev_modules/multi_potion_router_hook.py`、`dev_modules/cross_map_travel_hook.py`）**：
+  - 将 `100000100..100000109`（射手村集市/杂货店）补入 `_TOWN_INDOOR_MAP_RANGES`；
+  - 在 `multi_potion_router_hook.resolve_dynamic_potion_routing` 内检测安全城镇/商店地图（`_is_safe_town_no_drink`）：在无怪安全城镇内禁用蓝药自动饮用（城镇免费回蓝），并在 `HP >= 30%` 时禁用非急救红药自动饮用（城镇免费回血），将买到的药水完整保留至练级地图战斗使用；同步纳入 `hot_reload_cross_map_in_place` 热重载清单。
+
+---
+
+## v3.0.30 (2026-12-30)
+
+### 修复控制面板 `/api/hot-reload` 扇出与热重载后 `_ACTIVE_APP_STATE` 丢失
+
+- **`[通用底层]` 修复热重载清空 `starter_leveling_1to21._ACTIVE_APP_STATE` 导致 `/api/starter-leveling/status` 脱钩（`dev_modules/cross_map_travel_hook.py`、`dev_modules/starter_leveling_1to21.py`）**：
+  - `hot_reload_cross_map_in_place` 重载 `starter_leveling_1to21` 时保留并回写 `_ACTIVE_APP_STATE`；`_resolve_app` 在 `_ACTIVE_APP_STATE` 为空时兜底读取 `cross_map_travel_hook._ACTIVE_APP_STATE`；`get_or_create_controller` 按类名识别并在必要时就地重绑定 `__class__`，防止新建空配置覆盖在线运行中的控制器与 runner。
+- **`[多控一面板]` 修复 `/api/hot-reload` 调用不存在的 `list_instances()` 报错（`control_panel/server.py`）**：
+  - 改为优先调用 `self.manager.list_all()` 枚举所有在线实例并扇出 `/api/cross-map/hot-reload`。
+
+---
+
+## v3.0.29 (2026-12-30)
+
+### 零停机热重载覆盖 `starter_leveling_1to21` / `classic_leveling_runner` / `npc_shop_actions`
+
+- **`[通用底层]` 扩展 `hot_reload_cross_map_in_place` 实现全链路零中断在线热更（`dev_modules/cross_map_travel_hook.py`）**：
+  - 原 `/api/cross-map/hot-reload` 仅重载 `ui_layout_dma_reader` 与 `cross_map_travel_hook`，未覆盖商店动作、新手/1–80 规划器及执行器线程对象；现补充按序重载 `npc_shop_actions`、`starter_leveling_1to21`（保留 `_INSTALLED` 标志）与 `classic_leveling_runner`，并在原地重绑定 `app._wm_starter_leveling_ctrl.__class__` 与 `sl_ctrl._runner.__class__`，在不中断在线挂机进程的前提下让最新修复立即在实机生效。
+
+---
+
+## v3.0.28 (2026-12-30)
+
+### Lv.30 达标自动停机交接、出租车重连防锁死与购药确认延迟重试
+
+- **`[通用底层]` 修复达成目标等级 `complete_handoff` 不会停止引导并持续刷屏日志（`dev_modules/classic_leveling_runner.py`）**：
+  - 达标 `lv >= target_level` 后先确保抵达 `handoff_map_id`（若配置），随后恢复挂机开关、持久化关闭 `starter_leveling.enabled` 并调用 `self._stop_evt.set()` 干净收尾，日志按等级去重。
+- **`[通用底层]` 修复跨图 `stop_travel()` / 掉线重连后 `_taxi_worker_busy` 残留导致卡死（`dev_modules/cross_map_travel_hook.py`）**：
+  - 为金银岛中巴线程增加代数 `_taxi_worker_gen` 校验，并在 `stop_travel()` 内同步递进代数与重置 `_taxi_worker_busy = False`，防止旧线程挂起或收尾覆盖新流程状态。
+- **`[通用底层]` 修复购药包延迟漏绑与微额补药后快捷栏缓存陈旧（`dev_modules/npc_shop_actions.py`、`dev_modules/cross_map_travel_hook.py`、`dev_modules/classic_leveling_runner.py`）**：
+  - 商店购买确认在首次 `0.22s` 读包未涨时追加 `0.65s` 重读确认；`potion_restock_done` 日志记录 `pre_buy_info`、`pre_buy_mesos` 与 `bind_res`；`runner` 检测到新一轮微额购药后主动清空 `_kb_cache` 立即刷新绑药键位。
+
+---
+
+## v3.0.27 (2026-12-30)
+
+### 经典法师 Lv.21 低金保底防往返死循环与组队多队长名同步修复
+
+- **`[通用底层]` 修复 Lv.21~24 低金币无蓝药法师从射手村跨全岛步行 11 跳进坠落主义后空蓝往返死循环（`dev_modules/starter_leveling_1to21.py`）**：
+  - 在 `lv21_80_hunt` 中，当处于 `21 <= lv <= 24` 的一转及以上法师仍位于 `hunt_map_lv16_21 == 100010000` 安全侧（`cur_town == 100000000`）且 `mesos < 5000`、`usable_mp < 10`、`mp_potion_qty < 10`（未达 20w 大额补给门槛）时，继续留在 `100010000` 保底练级攒金币与蓝药，直到备足蓝药或达到 Lv.25 再前往 `103010001`；已在废都侧（`103000000`）时不回走。
+- **`[通用底层]` 修复组队成员侧配置逗号分隔队长名时 `_sync_classic_party_if_needed` 无法触发同队频道同步（`dev_modules/npc_shop_actions.py`、`dev_modules/classic_leveling_runner.py`）**：
+  - 新增 `_party_has_any_member(party, names)` 辅助函数并在 `_sync_classic_party_if_needed` 的 `member` 分支调用，避免将整串 `"A,B"` 直接传入精确相等匹配导致永远跳过 `_sync_member_channel_to_partner` 并反复尝试接受邀请。
+
+---
+
+## v3.0.26 (2026-12-30)
+
+### 药店补给目标零值保留与废都药店 NPC ID 键名统一
+
+- **`[通用底层]` 修复 `restock_potions` 将显式 `target_blue=0` 误强转为 `200`（`dev_modules/classic_leveling_runner.py`）**：
+  - 修复 `tick_once` 调用 `action_shop_buy_potions_and_refill` 时用 `or 200` 覆写 `0` 的缺陷，改为仅当字段为 `None` 时回退默认值 `200`，确保战士/飞侠/弓箭手等非蓝药职业不会误预留 70% 金币去买蓝药。
+- **`[通用底层]` 修复跨图卖物后买药分支仅读取 `npc["npc_id"]` 忽略 `npc["id"]`（`dev_modules/cross_map_travel_hook.py`）**：
+  - `npc_id_buy` 统一按 `npc.get("npc_id") or npc.get("id") or 0` 解析，正确传入废都药店实机 NPC `1051002` 等注册表 ID，消除误退回无坐标默认 `1052002` 的问题。
+
+## v3.0.25 (2026-12-30)
+
+### Lv.16–20+ 无药安全与 Lv.21+ 纯智法师防近战猝死加固
+
+- **`[普通版专属]` Lv.16–20 零/低药屏蔽 100010000 顶层锻带猪死区（`dev_modules/classic_leveling_runner.py`）**：
+  - `_sync_grind_profile` 新增 `usable_hp_pots` 实参，在 `100010000` 对 `16 <= level <= 20` 且可用红药 `<= 2` 的角色保持 `combat_region_enabled=True, combat_region_top=-420.0`，避免爬升至 `y=-595` 死区平台被击杀。
+- **`[普通版专属]` Lv.21+ 坠落主义等外围地图纯智法师禁切 OOM 近战并强制安全撤回（`dev_modules/classic_leveling_runner.py`、`dev_modules/starter_leveling_1to21.py`）**：
+  - `_sync_grind_profile` 仅允许 `mid == 100010000` 或 `level < 16` 启用 OOM 近战保底（`lctrl`），在 `103010001` 等 Lv.16+ 外围地图保持 `attack_mode="ranged"` 与 `attack_key="home"`；
+  - `_should_mage_oom_retreat` 在 `lv21_plus=True` 且 `mid != 100010000` 时空蓝无蓝药一律触发 `retreat_safe_town`，防止手持 3+ 瓶红药却切近战贴脸三眼章鱼/蓝蘑菇猝死。
+
+## v3.0.24 (2026-12-30)
+
+### 练级续航提速、跨图同层防倒退脱困与快攻低血安全补药联动
+
+- **`[通用底层]` 快攻低血紧急吃药代理配置兼容（`dev_modules/box_fast_attack.py`）**：
+  - 修复 `_needs_urgent_heal` 仅检查已废弃的 `auto_potion` 字段而在 `health_potion_enabled` / `health_skill_enabled` 启用时误返回 `False` 的问题，使快攻期间低血立即暂停出手让位吃药/回血。
+- **`[通用底层]` 跨图卡墙脱困同层与高台防误触发（`dev_modules/cross_map_travel_hook.py`）**：
+  - 高台实际大步横向走位期间将假停滞脱困阈值由 `5.0s` 延至 `8.0s`，避免刚起步即误触 `down+lalt`；
+  - 角色与目标传送门已处同一地面 Y 层（`abs(cur_y - hy) <= 35`）时跳过原地 `步3/4 down+jump`，且贴近传送门（`<= 240px`）时跳过反方向倒退 `步4/4`，直接朝传送门二段跳越过阻挡。
+- **`[普通版专属]` 法师城镇回补与贫穷微额补药节流提速（`dev_modules/starter_leveling_1to21.py`、`dev_modules/classic_leveling_runner.py`、`dev_modules/cross_map_travel_hook.py`）**：
+  - 安全城恢复出城血线统一提至 `92%`（消除 `100010000` 仅 7% 缓冲导致的往返乒乓），`lv >= 12` 法师安全城回蓝目标调至 `26%`，`lv >= 18` 在 `100010000` 零药水回撤与 OOM 撤离血线调至 `65%`；
+  - 极低收益穷鬼微额补药（购入 `<= 2` 瓶且剩余金币 `< 800`）退避由 `300s` 延长至 `720s`，并在 `_sync_grind_profile` 统一开启 `travel_jump_enabled`。
+
+## v3.0.23 (2026-12-29)
+
+### 商店微额补药闭环、防降级自动换装、组队退避、跨图爬层脱困与重连让路守卫
+
+- **`[通用底层]` 商店微额补药与价格识别修复（`dev_modules/cross_map_travel_hook.py`、`dev_modules/npc_shop_actions.py`、`dev_modules/lifecycle_ui_reader.py`、`dev_modules/starter_leveling_1to21.py`）**：
+  - 将卖物后微额补药底线由 `400` 降为 `200` 金币（非魔法药时 `160`），解决贫穷号卖物后持 `200–399` 金币空手折返；同时放宽城镇/低金币贫穷卖药门槛至 `>=4组且>=12件且>=240金币`；
+  - 修复 `action_shop_buy_potions_and_refill` 在橙药为蓝药留预算时误置 `insufficient_mesos=True` 导致后续蓝药失败掩盖真实原因、微额补药瞬时 `no_purchase_made` 误锁 30 分钟的问题（改为走 300s 常规冷却）；
+  - 修复 `_parse_shop_buy_from_nodes` 商品行价格匹配按最近 Y 坐标优选，避免被相邻行价格覆盖。
+- **`[普通版专属]` 自动换装防降级、组队退避、Lv.21 爬层与坠落主义射程修复（`dev_modules/classic_leveling_runner.py`、`dev_modules/npc_shop_actions.py`、`dev_modules/cross_map_travel_hook.py`）**：
+  - `action_auto_equip_best_gear` 新增 `min_tier_by_group` 与被顶回高阶装备当轮自动回穿；`_ensure_best_gear_equipped_if_needed` 在升级时绕过 `120s` 节流立即校验；
+  - 部分在线组队且缺席重试 `>=2` 次时，打怪图不再中断挂机邀请离线队友，冷却升至 `600s`；
+  - 跨图位于目标传送门下方爬层（`cur_y - hy > 35`）时跳过步 3/4 `down+jump`，并在多层图横向推进 `>=60px` 时刷新停滞锚点；`103010001` 坠落主义垂直射程对齐 `85px`。
+- **`[通用底层]` 执行器让路守卫加固（`dev_modules/classic_leveling_runner.py`）**：
+  - `tick_once()` 新增对 `NetworkDisconnectGuard.active`、`channel_manager_hook.is_switching_active()` 及 `crash_recovery_hook`/`host_lifecycle` 忙碌状态的严格让路，杜绝恢复期间抢回自动化或误点弹窗。
+
+## v3.0.22 (2026-12-29)
+
+### 自主练级闭环修复（拾取/商店卖物/法师续航/组队并发/AP-SP 重试/Lv.21 衔接）
+
+- **`[通用底层]` 拾取半径、分层优先级与抓包距离对齐（`dev_modules/classic_leveling_runner.py`、`dev_modules/pickup_priority_hook.py`、`dev_modules/box_fast_attack.py`）**：
+  - 恢复远程模式发现半径 `pickup_radius=220`（近战 `128`），解决法术远程击杀掉落物全部被 `52px` 截断丢弃的问题；
+  - 修复全图出现不可达高优卷轴时裁剪低优层导致全图零拾取的缺陷，改为按优先级逐层回退 `orig_refresh`；
+  - 卷轴（`204xxxx`）与装备（`100xxxx–199xxxx`）豁免刷怪攻击抢占，并将 `_pickup_if_ready` 抓包半径限幅收紧至 `30×36px`，杜绝站在掉落物旁提前停步空按 `z` 并拉黑 `25s`。
+- **`[通用底层]` 商店卖物、装备保护与补给流转修复（`dev_modules/cross_map_travel_hook.py`、`dev_modules/starter_leveling_1to21.py`、`dev_modules/npc_shop_actions.py`）**：
+  - 修复 `>5` 件卖物时合成伪 `text_w=0.0` 导致跳过物品行及回退单击复用过期坐标的问题；增加未达等级未来阶法师短杖/长袍防误卖保护；
+  - 放宽贫穷卖药垃圾阈值（`>=2组`、`>=12/14件`、`360/400金币`）并按实际堆叠数量提前解除 300s 补给退避；城镇回蓝线调整为 `38%`；
+  - 修复 `_read_inv_snapshot` 回退错参 `TypeError` 与 `inv_after` 校验缺陷，补齐城镇休整自动穿装与诊断日志。
+- **`[普通版专属]` 法师 OOM 防震荡、绑药与补药恢复、AP/SP 重试、组队非阻塞与 Lv.21 就近补给（`dev_modules/classic_leveling_runner.py`、`dev_modules/auto_ap_sp_hook.py`、`dev_modules/npc_shop_actions.py`、`dev_modules/starter_leveling_1to21.py`、`dev_modules/channel_manager_hook.py`）**：
+  - 针对 `Magic Claw (2001005)` 将 OOM 近战退出线提高至 `44 MP`（`2001004` 保持 `24 MP`）并显式关闭 `buff_enabled`，消除 `home <-> lctrl` 高频抖动；
+  - 修复 `_ensure_potions_bound_if_needed(force=False)` 异常关闭自动化未恢复、补药后硬编码伪快照误触发 300s `already_bound` 退避，以及 `shop_not_open`/`hid_busy` 等瞬时失败直接锁死 900s 的问题（改为 45s 短重试、3 次失败升级）；
+  - 修复 `_sync_ap_sp_if_needed` 在跨图期间强推加点及未核验零加点清零重试状态的问题；修复 `auto_ap_sp_hook` `UISkill` `+` 按钮重扫与 `_apply_beginner_sp_formula`；
+  - `action_classic_party_leader_invite` 新增 6 人满队保护并在点击 `BtStart` 后释放 `HidActionGuard` 再轮询（不再阻塞 HID 12s），`_sync_classic_party_if_needed` 补齐 `try/finally` 自动化恢复与队员自动追随队长频道、`sync_party_reconnect_channel` 优先锁定在线队长频道，以及 `action_classic_party_member_accept` 兜底 `enter` 实态验证；
+  - Lv.21 切入 `STAGE_LV21_80_HUNT` 未抵达废都区域前优先使用当前区域药店与安全城，避免跨图长途断药。
+- **`[多控台与门禁]` UI 锁线标识与测试校准（`control_panel/panel.html`、`tests/`）**：
+  - 在 `fmtCharSummary()` 中恢复 `party_reconnect_channel_synced` 锁线图标显示（`🔒`）；更新 `test_v160_lane5_packaging_gates.py` 41 钩子校验并补充全套回归单测。
 
 ## v3.0.21 (2026-12-29)
 
-### Apple HIG 双主题工作台重架构（9.3/10）、静默无窗启动与 27 项底层加固
+### Apple HIG 双主题工作台重架构（9.3/10 放行）、多控台静默无窗启动、路径诊断加固与 Lv.10–21 起号续航全量合入
 
-- **多控台与子页 Apple 设计语言重构**：48px 单行顶栏（唯一主按钮）、232px/64px/隐藏窄侧栏与 44px 底部区；底层参数收纳进「连接设置」Sheet；内嵌子页 2 层壳（40px 吸顶标签栏 + 常驻数值状态条），Graphite/Paper 双主题 74/74 WCAG AA ≥4.5:1；默认隐藏未使用的底部悬浮胶囊；日志抽屉默认过滤 HTTP 200 轮询并补齐 `HH:MM:SS` 时间戳与顶部对齐；收紧地图空带、统一打怪页 `13/600` 标签与状态胶囊、轨迹页「先验方案」。
-- **`18900` 静默无窗启动**：新增 `scripts/restart_panel_silent.ps1`，全链路默认 `pythonw.exe` + `ShowWindow=0` 脱离 Job Object 拉起，不再弹出黑框控制台（保留 `--console`）。
-- **路径诊断与经济/稳定性加固**：`AutomationTrace` 双模块补丁、序列化兜底与 Windows 轮转撞锁旁路写入；消除正常 `.jsonl` 路径的 UI 假阳性告警；合入 `v3.0.20` 以来 27 项提交（贫穷先卖再补给、Lv.10–21 微量补给、法师 OOM 近战兜底、自动换装与优先拾取、重连指数退避、跨图下跳脱困、`ToolTip` 过滤及无头截屏回退）。
-- **构建与校验**：修复 `app.py` 41 钩子自检，锁定 `results_ui/panel.html` 与 `device_center/center.html` 为 `LF`。
+- **`[普通版专属]` 多控台与全子页 Apple Graphite / Paper 设计语言深度重构（`control_panel/panel.html`、`dev_modules/wenrou_*`、`device_center/host.py`、`results_ui/__init__.py`）**：
+  - 经 4 轮像素级审美评审（4.4 → 8.3 → 8.9 → **9.3/10 正式放行**），外层顶栏收拢为 **单行 48px / 3 组 ≤6 项 / 唯一蓝色实心主按钮**；侧栏收窄至 **232px / 64px / 隐藏三态**，底部操作区从 430px 压至 **44px**，长名中间省略保留 `#6` 尾号；
+  - 全部后端底层参数（DMA、`kvmfast://`/`rawtcp://`、`memmap`、KMBox IP/UDP/UUID、端口、鉴权键）迁入独立 **「连接设置」Sheet** 并默认折叠于「高级」区；「删除机器」独立至底部危险区；
+  - 内嵌子页由 4 层壳压至 **2 层**（40px 吸顶标签栏 + 右侧常驻真实数值状态条），彻底默认隐藏未使用的「多设备点检」与「归档与节点」底部悬浮胶囊（保留 `WENROU_SHOW_LEGACY_FLOATING_LINKS=1` 应急开关）；
+  - 全站业务信息回归与中文化：总览 6 格 Stat Strip 与 10 秒去重人话「最近事件」、起号 `1–80` 动态 5 步纵向进度条与结构化中文规划、打怪大写键名 / `13/600`「攻击方式」/ 摘要行「移动中」状态胶囊、怪物说明解除 2 行截断并补中文地图名、地图页折叠隐藏 `实时地图` 空带并补回「路径诊断」标签、轨迹页「先验方案」与 8 模块全中文化、自动化 5 行 P0–P4 列表替代巨型盾牌图；
+  - 日志抽屉默认过滤 HTTP 200 轮询噪音并将 JSON 事件转为中文摘要（保留「显示 HTTP 请求」「显示原始数据」双开关），补齐 `occurred_at` UTC→本地 `HH:MM:SS` 时间戳与无时间戳首次接收缓存，修复空行占位并改为顶部对齐；Graphite + Paper 双主题 **74/74 WCAG AA 对比度全绿（≥4.5:1）**。
+- **`[普通版专属]` `18900` 多开控制面板全链路静默无窗启动（`scripts/restart_panel_silent.ps1`、`启动多控一工作台.bat`、`启动多控一工作台_静默.vbs`、`启动中控远控模式_方案B.bat`、`control_panel/server.py`、`dev_modules/update_downloader.py`、`installer/WenRouMaoXian.iss`、`installer/build_installer.py`、`installer/build_patch.py`）**：
+  - 新增 `scripts/restart_panel_silent.ps1`（纯 ASCII、零硬编码路径，按 `runtime\pythonw.exe` → `py -3.12` → `PATH pythonw/python 3.12` → 注册表自动解析），统一走 `Win32_ProcessStartup(ShowWindow=0)` + `Win32_Process.Create` 脱离 Job Object 静默拉起，不再弹出 `WenRou 多开控制面板已启动: http://127.0.0.1:18900/` 黑框控制台；
+  - 全部 `.bat` / `.vbs` / 热升级面板重启分支接入静默无窗启动并保留 `--console` 调试开关；`server.py` 启动提示在 `pythonw` 下安全写入 `%APPDATA%\温柔冒险\control_panel.log` 并防护 `(OSError, ValueError)`；打包脚本纳入 `scripts/` 目录。
+- **`[通用底层]` 路径诊断 `AutomationTrace` Windows 锁冲突/序列化加固与前端假阳性消除（`dev_modules/cross_map_travel_hook.py`、`dev_modules/wenrou_gi_shell_js_p2.py`、`tests/test_path_diagnostics_hardening.py`、`tests/test_v242_path_diagnostics_resilience.py`、`tests/test_v242_shell_diag_sanitizer.py`）**：
+  - 修复 `AutomationConfig` 等对象 JSON 序列化兜底，补齐双模块对象（`automation_trace` 与 `modules.automation_trace`）去重补丁，并在 Windows 轮转 `PermissionError` 撞锁时自动重试并切换 `.pid<PID>.jsonl` 旁路写入避免诊断线程停止；
+  - 收紧前端 `sanitizeMapDiagnosticErrors()` 正则，彻底消除正常 `路径异常\path-diagnostics-*.jsonl` 路径被误判为「路径诊断写入失败」的假阳性告警，并增加 `_wrLastDiagErrKey` 去重。
+- **`[通用底层]` 经济闭环、药水路由、法师续航与自动换装优化（合并 `v3.0.20` 后的全部 27 项提交）**：
+  - 新增 `sell_before_restock_when_poor`、`allow_starter_micro_restock`（Lv.10–21 微量补给与 5 组 ETC 出售）、自动换装法师武器/多槽装备与保护 `1372043`、优先拾取卷轴/装备与 Etc 满格跳过、安全关闭升级弹窗；
+  - 补货可靠解析金币并停止抢占进行中的药店行程，过滤隐藏任务/引导物品，防回城乒乓循环、自动绑定背包药水、校准瞬时零值 `runtime_state.potions` 与 `UIKeyConfig` 数量同步；
+  - 满血带药法师 OOM 时保留近战兜底并将撤退阈值调优至 `40%`，`100010000` Lv.16+ 无药撤退线保持 `78%`，修复 `skill_catalog` 中 `2001002/2001003` 对调；
+  - `PartyController→PartyData` 组队快照兜底、解包 `AutomationManager.engine`/`_engine`、`RigCoreArbiter` 读取 `experience_in_level`、无头 Sunshine 单帧截屏回退。
+- **`[通用底层]` 重连冷却、跨图脱困、UI 过滤与安全门加固**：
+  - 登录 `retry_limit` 指数退避并清理陈旧 `retry_cooldown_remaining_s`，限制 SDO 连续失败次数，新增游戏内 HUD `login_ui` 兜底；
+  - 跨图卡在传送门上方 `>=80px` 优先下跳脱困，传送门同步防抖并免疫瞬时采样抖动；
+  - `blocking_windows` 排除 `ToolTip_Direction_*` 子节点；同步 `device_center` `center.html` CSP 脚本哈希与测试响应头。
+
+## v3.0.20 (2026-12-29)
+
+### 跨图脱困提速、开机转职竞态根治、SDO 弹窗自愈与 Moonlight `SDL_app` 进程优选
+
+- **`[通用底层]` 跨图卡墙脱困 Step 0 连续两段起跳优化与小范围原地抖动防重置（`dev_modules/cross_map_travel_hook.py`）**：
+  - 修复 `_escape_travel_wall_obstacle()` Step 0 先垂直起跳再延迟按方向导致在 `100010000 -> 100000000` 连续台阶卡顿 `36~43s` 的问题，改为先持目标方向再执行两段落地连跳（`0.12s + 0.48s + 0.12s + 0.44s`）；
+  - 新增 `small_radius_oscillation` 判定（`dy_anchor <= 28`, `move_dist < 40`, `net_progress < 25`），防止引擎小半径反复微调不停重置 `_travel_stagnant_anchor`，停滞触发耗时从 `~57s` 降至 `~6s`。
+- **`[通用底层]` 断线重连 `sdologin.exe` 禁用按钮识别与 Moonlight 多进程 `SDL_app` 优选（`dev_modules/reconnect_click_fix_hook.py`、`dev_modules/kvm_rig_screenshot.py`、`control_panel/kvm_registry.py`）**：
+  - `_refine_sdo_overlay_with_visibility()` 新增读取 `QuickLoginOkBtn` 的 `m_bEnabled` 状态（`quick_login_ok_enabled`），当按钮处于禁用态（请求阻塞或被前景弹窗遮挡）时跳过无效点击并直达模态框 `[确定]` 偏移（`+52px`）+ `Enter`；
+  - `capture_rig_screenshot_data_url` 跨全部匹配 PID 优先选择已建立视频流的 `SDL_app` 句柄，且 `open_kvm_screen(..., mode="moonlight")` 复用已存活的同目标 `Moonlight.exe` 进程，避免重复拉起「尚未配对」空窗。
+- **`[普通版专属]` 开机 `character_progress` `job_id==0` 竞态防误触转职与滞留 `UIInventory(Clone)` 自动关闭（`dev_modules/classic_leveling_runner.py`）**：
+  - `_collect_snapshot()` 综合 `ch.level`、`character_progress.level` 与 `out["level"]` 计算有效等级，并在 `pi_ctrl` 异常隔离、`kmbox` 空窗口保护及 `6` tick 连续确认未完成前保留 `_job_id_unverified_boot=True`，根治 `Lv>=8` 开机首秒误飞 `101000003`；
+  - 滞留面板自愈列表新增 `uiinventory`（精确匹配 `UIInventory(Clone)`，非 `_wm_party_inventory_active` 时超过 `25s` 自动关闭，优先点 `BtClose`、回退 `i` 键）。
 
 ## v3.0.19 (2026-12-29)
 
