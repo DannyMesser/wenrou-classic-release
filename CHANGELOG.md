@@ -1,7 +1,52 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.1.9**（界面显示：`温柔冒险 3.1.9`；Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.9-Setup.exe`；支持 `3.1.1+` 使用轻量增量补丁包 `WenRouMaoXian-3.1.9-Patch.exe`；`<= 3.1.0` 自动走全量 `Setup.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.1.11**（界面显示：`温柔冒险 3.1.11`；Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.11-Setup.exe`；支持 `3.1.1+` 使用轻量增量补丁包 `WenRouMaoXian-3.1.11-Patch.exe`；`<= 3.1.0` 自动走全量 `Setup.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` / `3.1.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
+
+---
+
+## v3.1.11 (2027-01-02)
+
+### 无缝升级假失败修复与杀软备份隔离、牧师 103000105 经验卡战斗直吃与签名修复、双层群体治愈优化、地铁图垂直瞬移绕过绳旁拦截、跨面板鉴权修复
+
+- **`[自动经验卡修复与战斗直吃]`（`dev_modules/auto_exp_card.py`、`dev_modules/multi_potion_router_hook.py`、`dev_modules/auto_ap_sp_hook.py`）**：
+  - 修复 `CrossMapTravelController` 空闲时默认保留 `_active_shop_trip_kind = "sell"` 导致 `multi_potion_router_hook.is_safe_out_of_combat_for_potion_ui()` 与 `auto_ap_sp_hook._is_safe_to_peek_window()` 在 `phase="idle"` 下永久误拦经验卡、药水维护与 AP/SP 维护的 bug（现仅在 `BUSY_PHASES` 或 `active=True` 时拦截）。
+  - 修复 `_read_fresh_consume_inv()` 两处调用签名 bug：改为按 `offset_scan.world_manager_slot.slot_rva` → `pi_ctrl._offsets["world_manager_slot_rva"]` → `DEFAULT_OFFSETS["world_manager_slot_rva"]` 解析后调用 `resolve_world_manager(read_fn, mod_base, slot_rva)`，并使用 `read_inventory_snapshot(read_fn, wm_ptr, offs)`；外层异常不再静默吞掉，改为写入 tracker 并退避 `8s`。
+  - 新增 `_is_safe_for_exp_card_ui()`，允许在战斗中/附近有怪/腾空时直接吃 2×/1.5× 经验卡，保留测谎、商城、登录、模态窗、GM 小黑屋、角色死亡及 `BUSY_PHASES` 门禁。
+  - 新增 `_refresh_counts_from_cached_inventory()`，在状态查询与 `waiting_safe` 时零额外 DMA 被动刷新经验卡数量；已在 `rig-13` 实机热重载成功消耗 `2023207` 1.5× 经验卡。
+- **`[牧师群体治愈 2301002 双层打怪优化]`（`dev_modules/monster_skill_routing_hook.py`、`dev_modules/skill_range_hook.py`）**：
+  - `score_full_map_cluster_candidates(..., engine=self)` 识别 `2301002` 后增加 `-25 <= oy - ry <= 135` 非对称双层聚集判定，对可同时覆盖正下方一层的站位增加 `two_layer_bonus=0.35` 与 `heal_two_layer_lower_mass` 字段。
+  - `2301002` 攻击包络对 `4230102`/`3230101` 或地图 `103000105` 放宽 `down_y` 至 `130.0`，覆盖 120–125px 层间距高怪模型。
+- **`[地铁图 103000105 垂直瞬移绕过绳旁拦截]`（`dev_modules/stuck_key_recovery_hook.py`）**：
+  - `SUBWAY_VERTICAL_TP_LIMIT_PX` 从 `150.0` 调至 `150.5`（兼容 `dy=150` 浮点边界）；
+  - 新增 `_can_subway_vertical_tp_bypass_rope()`，仅在接地、未确认上绳（`not mount_confirmed`）、非水平瞬移且存在无反向冷却冲突的合法目标台时绕过绳旁 guard 与未上绳 `catch/climb_up/climb_down`，保留 `dest_x` 目标台范围校验防止分裂台面往返弹跳。
+- **`[无缝升级与杀软误杀止血]`（`dev_modules/update_downloader.py`、`installer/WenRouMaoXian_Patch.iss`、`control_panel/server.py`、`control_panel/panel.html`）**：
+  - 非提权升级改用 `ProcessStartInfo`（`UseShellExecute=$false`）保留 `.Handle` + `.WaitForExit()`，新增 `_checkSetupLogSuccess()` 交叉核验 `setup_log`、`VERSION.txt` 与关键文件完整性，恢复杀软干扰导致的 `exit_code=-1` 假失败（`recovered_from_setup_log=true`）；结束调用进程优先 `CloseMainWindow()` 缓冲 `800ms`。
+  - 增量补丁备份路径隔离至 `%LOCALAPPDATA%\WenRouMaoXian_Backups\_patch_backup_<timestamp>`，避免杀软回滚安装目录时连同备份删空。
+  - 新增 `check_install_integrity()` 与 `CRITICAL_INSTALL_FILES` 校验，接入升级后复检与 `/api/app-update/check` 返回字段 `install_integrity`；更新弹窗补充杀软加白指引与缺文件红框告警。
+- **`[跨面板桥接与 close-game 潜伏 bug 修复]`（`scripts/cross_panel_banker_bridge.py`、`dev_modules/crash_recovery_hook.py`）**：
+  - `_split_worker_url()` 同时发送 `X-Authorization-Desktop` 与 `X-WM-Token`，修复 `POST /api/kmbox/release` 返回 `403 DESKTOP_REQUIRED`。
+  - `/api/host-lifecycle/close-game` 将不存在的 `_hlh.probe_host_processes(...)` 修复为复用本模块 `inspect_dma_processes(store, game_keyword="Maplestory_Classic.exe")` 并校验 `dma_alive`。
+
+---
+
+## v3.1.10 (2027-01-02)
+
+### 新版客户端 `0ce5cc02` 偏移与 MemSight 512 KiB 分块修复整合、全图窄跳台物理助跑保护、掉落选怪即时弹出待选栏、主攻技能键位防回弹修复、自动吃双倍/1.5倍经验卡（等 Buff 消失防弹窗卡住）
+
+- **`[偏移与 MemSight 整合]`**：合并新版客户端 `0ce5cc02...` 全量已验证偏移档案（`offset_profiles.json` / `offset_bundle.json` / `*_seed.json`）、`memsight_bridge.py` `512 KiB` 分块冷扫描修复，以及 `anti_macro_illusion_hook` 默认关闭开关。
+- **`[全图窄跳台物理助跑与平滑起跳]`（`dev_modules/motion_stability_hook.py`、`dev_modules/smooth_motion_hook.py`、`dev_modules/platform_mode_hook.py`）**：
+  - `repair_stepping_stone_jump_edges` 自动收紧全图窄跳台（`<=96px`、跨距 `10–48px`）`landing_x` 与左右边距；
+  - `_patch_stepping_stone_platform_movement` 在 `laoyou_platform.platform_movement` 起跳前接入 `OnlineKinematicsEstimator` 实时 `vx` 与 `predict_jump_arc()` 校验，彻底拦截窄跳台 `vx≈0` 原地空跳掉缝，空间不足时自动向台内回撤蓄力助跑再全速起跳（沼泽地3 `107000200` 在 `100%/120%/140%` 移速下 `504/504` 全过）。
+- **`[主攻技能/普通攻击键位防回弹]`（`dev_modules/multi_potion_router_hook.py`、`dev_modules/rig_core_arbiter.py`、`dev_modules/skill_range_ui.py`、`dev_modules/skill_range_hook.py`）**：
+  - 修复非起号阶段法师（`200..299`）每次 `1.2s` 轮询被 `_maybe_sync_beginner_three_snails_attack` 强行覆写回固定技能并清空其余槽位 `key_skill_overrides` 的问题；
+  - 修复「设键」未标记 `manual_key_override=True` 导致每秒被 DMA 同步改回、以及旧物理键级覆盖残留冲突的问题。
+- **`[掉落与自动拾取选怪弹窗修复]`（`dev_modules/pickup_map_monster_ui.py`、`dev_modules/wenrou_gi_map_theme.py`）**：
+  - 在怪物快选栏紧下方新增即时展开的「当前选中怪物掉落待选栏」（`#wmSelectedMonsterDropsDrawer`），选怪后立即在视野内弹出分类掉落物供直接勾选并双向同步；
+  - 补齐 `僵尸蘑菇↔无魂蘑菇`、`僵尸猴↔无魂猴`、`骷髅犬/士兵/士官/指挥官↔石膏*`、`蝙蝠魔↔蝙蝠怪斗士` 等 8 组别名及 `(PC)/(PQ)` 后缀归一化，未收录怪物亦给出明确引导提示。
+- **`[自动吃双倍 / 1.5 倍经验卡]`（`dev_modules/auto_exp_card.py`、`dev_modules/ui_layout_dma_reader.py`、`dev_modules/multi_potion_router_hook.py`、`dev_modules/theme_branding_hook.py`）**：
+  - 在「自动打怪与范围」新增「自动吃经验卡」开关与 4 档优先级（`优先 2 倍` / `优先 1.5 倍` / `仅 2 倍` / `仅 1.5 倍`），自动过滤超出等级上限的等级卡与商城交换券；
+  - 吃卡前通过 `UIBuffView` 实时检测当前经验加成 Buff 与本地跟踪计时器（`fail-closed`），必须等当前经验 Buff 消失才脱战双击消耗；若遇未识别的既有 Buff 触发覆盖确认弹窗，立即自动点击取消并进入冷却，防止弹窗卡死。
 
 ---
 

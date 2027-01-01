@@ -1,34 +1,39 @@
 {
-  "schema": 1,
-  "version": "3.1.10",
-  "tag": "v3.1.10",
-  "name": "温柔冒险 v3.1.10",
-  "published_at": "2027-01-02T04:46:21+08:00",
-  "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.10",
-  "min_patch_from": "3.1.1",
-  "features": [
-    "整合新版客户端 0ce5cc02... 全量已验证偏移（offset_profiles/offset_bundle）及 MemSight 512 KiB 分块冷扫描修复。",
-    "「自动打怪与范围」新增「自动吃双倍/1.5倍经验卡」开关与 4 档优先级，等待 UIBuffView 当前经验加成消失后才双击使用，遇到意外覆盖确认窗自动点取消防卡死。",
-    "掉落与自动拾取「怪物快选」紧下方新增即时弹出的分类掉落待选栏，选怪后视野内直接勾选，并补齐 僵尸蘑菇↔无魂蘑菇 等 8 组名称别名匹配。"
-  ],
-  "fixes": [
-    "修复版本更新检测被 jsDelivr @main 旧缓存卡在历史版本（如 3.1.8）的问题：改为并发探测 CDN/镜像/GitHub 通道并始终以最高版本号为准，同时同步更新 release 仓 latest.json。",
-    "修复全图 1033 张含窄跳台地图（含 107000200 沼泽地3）在平台落地 vx≈0 时原地空跳掉缝问题，起跳前实时校验速度并在台内自动回撤蓄力助跑（504/504 全过）。",
-    "修复非起号阶段法师系及「设键」手动修改普通攻击（attack_key）技能后 1.2s 内自动变回原技能并误清其余槽位覆盖的问题。"
-  ],
-  "notes": "## 温柔冒险 3.1.10（0ce5cc02 偏移整合 + 全图窄跳台助跑物理 + 主攻键防回弹 + 选怪即时弹出掉落 + 自动吃经验卡 + 更新检测并发防旧缓存）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` ~ `3.1.9` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.10-Patch.exe`（`6.66 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.10-Setup.exe`（`26.85 MiB`，自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\n### 新版本特性\n- 整合新版客户端 0ce5cc02... 全量已验证偏移（offset_profiles/offset_bundle）及 MemSight 512 KiB 分块冷扫描修复。\n- 「自动打怪与范围」新增「自动吃双倍/1.5倍经验卡」开关与 4 档优先级，等待 UIBuffView 当前经验加成消失后才双击使用，遇到意外覆盖确认窗自动点取消防卡死。\n- 掉落与自动拾取「怪物快选」紧下方新增即时弹出的分类掉落待选栏，选怪后视野内直接勾选，并补齐 僵尸蘑菇↔无魂蘑菇 等 8 组名称别名匹配。\n\n### 问题修复\n- 修复版本更新检测被 jsDelivr @main 旧缓存卡在历史版本（如 3.1.8）的问题：改为并发探测 CDN/镜像/GitHub 通道并始终以最高版本号为准，同时同步更新 release 仓 latest.json。\n- 修复全图 1033 张含窄跳台地图（含 107000200 沼泽地3）在平台落地 vx≈0 时原地空跳掉缝问题，起跳前实时校验速度并在台内自动回撤蓄力助跑（504/504 全过）。\n- 修复非起号阶段法师系及「设键」手动修改普通攻击（attack_key）技能后 1.2s 内自动变回原技能并误清其余槽位覆盖的问题。\n\n### 文件校验（SHA-256）\n```text\nde157b36563bddff1d02a272ce036e8da47574b5a5e8b32e5b1919eaa58bf197  WenRouMaoXian-3.1.10-Setup.exe\n8ece99099a69c9a99117473fc78cf614bdc0822e3c37600e34506d8e1d523d7c  WenRouMaoXian-3.1.10-Patch.exe\n```\n",
-  "patch": {
-    "name": "WenRouMaoXian-3.1.10-Patch.exe",
-    "size": 6980584,
-    "sha256": "8ece99099a69c9a99117473fc78cf614bdc0822e3c37600e34506d8e1d523d7c",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.10/WenRouMaoXian-3.1.10-Patch.exe",
-    "mirror_urls": []
-  },
-  "full": {
-    "name": "WenRouMaoXian-3.1.10-Setup.exe",
-    "size": 28156823,
-    "sha256": "de157b36563bddff1d02a272ce036e8da47574b5a5e8b32e5b1919eaa58bf197",
-    "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.10/WenRouMaoXian-3.1.10-Setup.exe",
-    "mirror_urls": []
-  }
+    "schema":  1,
+    "version":  "3.1.11",
+    "tag":  "v3.1.11",
+    "name":  "温柔冒险 v3.1.11",
+    "published_at":  "2027-01-02T05:44:56+08:00",
+    "release_url":  "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.11",
+    "min_patch_from":  "3.1.1",
+    "features":  [
+                     "自动经验卡支持战斗中直接吃 2×/1.5× 经验卡（保留测谎/模态窗/商城/跨图忙碌态门禁），并零额外 DMA 被动刷新背包数量。",
+                     "牧师群体治愈（2301002）优化 103000105 双层打怪站位评分（two_layer_bonus=0.35），包络 down_y 放宽至 130.0。",
+                     "增量补丁备份隔离至 %LOCALAPPDATA%\\\\WenRouMaoXian_Backups，新增关键文件完整性校验 check_install_integrity() 与更新弹窗杀软加白指引。"
+                 ],
+    "fixes":  [
+                  "修复 CrossMapTravelController 空闲默认 _active_shop_trip_kind=\u0027sell\u0027 永久误拦经验卡、药水维护与 AP/SP 维护的 bug。",
+                  "修复 auto_exp_card._read_fresh_consume_inv() 调用 resolve_world_manager / read_inventory_snapshot 的参数签名错误并记录外层异常。",
+                  "修复地铁图 103000105 绳旁一刀切禁用垂直瞬移的问题（LIMIT=150.5，接地未上绳合法垂直瞬移可绕过绳旁 guard，保留 dest_x 目标台校验）。",
+                  "修复无缝升级 exit_code=-1 假失败（交叉校验 setup_log/VERSION.txt/关键文件完整性），修复跨面板桥接 kmbox/release 403 及 close-game probe_host_processes 潜伏 bug。"
+              ],
+    "notes":  "## 温柔冒险 3.1.11（无缝升级假失败修复与杀软备份隔离 + 经验卡战斗直吃与签名修复 + 牧师双层治愈 + 地铁图垂直瞬移绕绳 + 跨面板鉴权修复）\n\n\u003e **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\u003e **升级提示**：`3.1.1` ~ `3.1.10` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.11-Patch.exe`（`6.66 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.11-Setup.exe`（`26.86 MiB`，自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\u003e **杀软提示**：如安装了卡巴斯基等杀软，请将安装目录及 `runtime\\pythonw.exe` 加入排除项/白名单，以免误杀拦截升级。\n\n### 新版本特性\n- 自动经验卡新增 `_is_safe_for_exp_card_ui()`，支持战斗中/附近有怪/腾空时直接吃 2×/1.5× 经验卡（保留测谎、商城、登录、模态弹窗、GM 小黑屋、角色死亡及跨图忙碌态门禁），并支持从缓存背包快照零 DMA 被动刷新计数。\n- 牧师群体治愈（2301002）新增非对称双层聚集评分（同层 + 正下方一层，`-25 \u003c= oy - ry \u003c= 135`，`two_layer_bonus=0.35`），`103000105`/`4230102`/`3230101` 包络 `down_y` 放宽至 `130.0`。\n- 增量补丁备份路径隔离至 `%LOCALAPPDATA%\\WenRouMaoXian_Backups\\_patch_backup_\u003ctimestamp\u003e`，并新增关键文件完整性校验 `check_install_integrity()` 与更新弹窗杀软加白指引/缺文件告警。\n\n### 问题修复\n- 修复 `CrossMapTravelController` 空闲默认 `_active_shop_trip_kind=\"sell\"` 误拦经验卡、药水维护与 AP/SP 维护的 bug（现仅在 `BUSY_PHASES` 或 `active=True` 时拦截）。\n- 修复 `auto_exp_card._read_fresh_consume_inv()` 的 `resolve_world_manager` 与 `read_inventory_snapshot` 参数签名错误，并将外层异常写入 tracker 退避 `8s` 不再静默吞掉。\n- 修复地铁图 `103000105` 绳旁一刀切禁用垂直瞬移的问题：`SUBWAY_VERTICAL_TP_LIMIT_PX` 调至 `150.5`，接地且未确认上绳的合法垂直瞬移可绕过绳旁 guard，保留 `dest_x` 目标台范围校验防止分裂台面弹跳。\n- 修复无缝升级 helper 受杀软干扰产生 `exit_code=-1` 假失败问题：非提权改用 `ProcessStartInfo` 显式句柄等待，并交叉校验 `setup_log`、`VERSION.txt` 与关键文件完整性（`recovered_from_setup_log=true`）。\n- 修复 `cross_panel_banker_bridge._split_worker_url()` 缺少 `X-Authorization-Desktop` 导致 `kmbox/release` 403，以及 `crash_recovery_hook` `/api/host-lifecycle/close-game` 调用不存在的 `probe_host_processes` 的潜伏 bug。\n\n### 文件校验（SHA-256）\n```text\n4d07c785f60c5327893cba467156965c26f1f462dfbd4d0ea51ecc358d7c1114  WenRouMaoXian-3.1.11-Setup.exe\n16b4a3dfc72c84f5512f4fc4fc1a18d0389740457452fe420e15506427fb067b  WenRouMaoXian-3.1.11-Patch.exe\n```\n",
+    "patch":  {
+                  "name":  "WenRouMaoXian-3.1.11-Patch.exe",
+                  "size":  6985385,
+                  "sha256":  "16b4a3dfc72c84f5512f4fc4fc1a18d0389740457452fe420e15506427fb067b",
+                  "url":  "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.11/WenRouMaoXian-3.1.11-Patch.exe",
+                  "mirror_urls":  [
+
+                                  ]
+              },
+    "full":  {
+                 "name":  "WenRouMaoXian-3.1.11-Setup.exe",
+                 "size":  28167368,
+                 "sha256":  "4d07c785f60c5327893cba467156965c26f1f462dfbd4d0ea51ecc358d7c1114",
+                 "url":  "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.11/WenRouMaoXian-3.1.11-Setup.exe",
+                 "mirror_urls":  [
+
+                                 ]
+             }
 }
