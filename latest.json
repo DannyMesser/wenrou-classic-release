@@ -1,39 +1,36 @@
 {
-    "schema":  1,
-    "version":  "3.1.11",
-    "tag":  "v3.1.11",
-    "name":  "温柔冒险 v3.1.11",
-    "published_at":  "2027-01-02T05:44:56+08:00",
-    "release_url":  "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.11",
-    "min_patch_from":  "3.1.1",
-    "features":  [
-                     "自动经验卡支持战斗中直接吃 2×/1.5× 经验卡（保留测谎/模态窗/商城/跨图忙碌态门禁），并零额外 DMA 被动刷新背包数量。",
-                     "牧师群体治愈（2301002）优化 103000105 双层打怪站位评分（two_layer_bonus=0.35），包络 down_y 放宽至 130.0。",
-                     "增量补丁备份隔离至 %LOCALAPPDATA%\\\\WenRouMaoXian_Backups，新增关键文件完整性校验 check_install_integrity() 与更新弹窗杀软加白指引。"
-                 ],
-    "fixes":  [
-                  "修复 CrossMapTravelController 空闲默认 _active_shop_trip_kind=\u0027sell\u0027 永久误拦经验卡、药水维护与 AP/SP 维护的 bug。",
-                  "修复 auto_exp_card._read_fresh_consume_inv() 调用 resolve_world_manager / read_inventory_snapshot 的参数签名错误并记录外层异常。",
-                  "修复地铁图 103000105 绳旁一刀切禁用垂直瞬移的问题（LIMIT=150.5，接地未上绳合法垂直瞬移可绕过绳旁 guard，保留 dest_x 目标台校验）。",
-                  "修复无缝升级 exit_code=-1 假失败（交叉校验 setup_log/VERSION.txt/关键文件完整性），修复跨面板桥接 kmbox/release 403 及 close-game probe_host_processes 潜伏 bug。"
-              ],
-    "notes":  "## 温柔冒险 3.1.11（无缝升级假失败修复与杀软备份隔离 + 经验卡战斗直吃与签名修复 + 牧师双层治愈 + 地铁图垂直瞬移绕绳 + 跨面板鉴权修复）\n\n\u003e **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n\u003e **升级提示**：`3.1.1` ~ `3.1.10` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.11-Patch.exe`（`6.66 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.11-Setup.exe`（`26.86 MiB`，自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n\u003e **杀软提示**：如安装了卡巴斯基等杀软，请将安装目录及 `runtime\\pythonw.exe` 加入排除项/白名单，以免误杀拦截升级。\n\n### 新版本特性\n- 自动经验卡新增 `_is_safe_for_exp_card_ui()`，支持战斗中/附近有怪/腾空时直接吃 2×/1.5× 经验卡（保留测谎、商城、登录、模态弹窗、GM 小黑屋、角色死亡及跨图忙碌态门禁），并支持从缓存背包快照零 DMA 被动刷新计数。\n- 牧师群体治愈（2301002）新增非对称双层聚集评分（同层 + 正下方一层，`-25 \u003c= oy - ry \u003c= 135`，`two_layer_bonus=0.35`），`103000105`/`4230102`/`3230101` 包络 `down_y` 放宽至 `130.0`。\n- 增量补丁备份路径隔离至 `%LOCALAPPDATA%\\WenRouMaoXian_Backups\\_patch_backup_\u003ctimestamp\u003e`，并新增关键文件完整性校验 `check_install_integrity()` 与更新弹窗杀软加白指引/缺文件告警。\n\n### 问题修复\n- 修复 `CrossMapTravelController` 空闲默认 `_active_shop_trip_kind=\"sell\"` 误拦经验卡、药水维护与 AP/SP 维护的 bug（现仅在 `BUSY_PHASES` 或 `active=True` 时拦截）。\n- 修复 `auto_exp_card._read_fresh_consume_inv()` 的 `resolve_world_manager` 与 `read_inventory_snapshot` 参数签名错误，并将外层异常写入 tracker 退避 `8s` 不再静默吞掉。\n- 修复地铁图 `103000105` 绳旁一刀切禁用垂直瞬移的问题：`SUBWAY_VERTICAL_TP_LIMIT_PX` 调至 `150.5`，接地且未确认上绳的合法垂直瞬移可绕过绳旁 guard，保留 `dest_x` 目标台范围校验防止分裂台面弹跳。\n- 修复无缝升级 helper 受杀软干扰产生 `exit_code=-1` 假失败问题：非提权改用 `ProcessStartInfo` 显式句柄等待，并交叉校验 `setup_log`、`VERSION.txt` 与关键文件完整性（`recovered_from_setup_log=true`）。\n- 修复 `cross_panel_banker_bridge._split_worker_url()` 缺少 `X-Authorization-Desktop` 导致 `kmbox/release` 403，以及 `crash_recovery_hook` `/api/host-lifecycle/close-game` 调用不存在的 `probe_host_processes` 的潜伏 bug。\n\n### 文件校验（SHA-256）\n```text\n4d07c785f60c5327893cba467156965c26f1f462dfbd4d0ea51ecc358d7c1114  WenRouMaoXian-3.1.11-Setup.exe\n16b4a3dfc72c84f5512f4fc4fc1a18d0389740457452fe420e15506427fb067b  WenRouMaoXian-3.1.11-Patch.exe\n```\n",
-    "patch":  {
-                  "name":  "WenRouMaoXian-3.1.11-Patch.exe",
-                  "size":  6985385,
-                  "sha256":  "16b4a3dfc72c84f5512f4fc4fc1a18d0389740457452fe420e15506427fb067b",
-                  "url":  "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.11/WenRouMaoXian-3.1.11-Patch.exe",
-                  "mirror_urls":  [
-
-                                  ]
-              },
-    "full":  {
-                 "name":  "WenRouMaoXian-3.1.11-Setup.exe",
-                 "size":  28167368,
-                 "sha256":  "4d07c785f60c5327893cba467156965c26f1f462dfbd4d0ea51ecc358d7c1114",
-                 "url":  "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.11/WenRouMaoXian-3.1.11-Setup.exe",
-                 "mirror_urls":  [
-
-                                 ]
-             }
+    "schema": 1,
+    "version": "3.1.12",
+    "tag": "v3.1.12",
+    "name": "温柔冒险 v3.1.12",
+    "published_at": "2027-01-02T18:17:38+08:00",
+    "release_url": "https://github.com/DannyMesser/wenrou-classic-release/releases/tag/v3.1.12",
+    "min_patch_from": "3.1.1",
+    "features": [
+        "龙骑光速全面细化：新增「模拟压键盘」与「框选一直攻击」，喝药/补 Buff 后 0 帧续按，修复默认 300-500 攻击间隔下龙骑光速/刷怪预判静默失效及定点/框选只打一下的问题。",
+        "全职业新增「被怪物撞击后策略」（默认被撞落地直接放技能清完再归位，可选不归位同层就地重锚或先归位），同步打通台子护边并保留 <28px 悬崖防坠保护。",
+        "新增「手移自打（手动移跳 · 自动锁头放技能）」与「手动接管自动让权，无操作 N 秒自动恢复」（默认 5 秒，1–30 秒可配），支持手动移跳反录屏及随时插手打怪/捡掉落且自动恢复挂机。",
+        "多控面板热切旧方案自动复位扩展字段防跨方案残留，并合入 S01 物理运动学、站位选择、DMA 布局读取与跨面板桥接底层加固。"
+    ],
+    "fixes": [
+        "修复怪物技能路由全模式丢失与旁路问题：ext_config_registry 克隆保留全量扩展字段，封堵 _run_periodic_actions 近身群攻旁路，统一龙骑光速/定点/龙牧路由并新增 8220001（驮狼雪人/头狼）名称与「雪人谷·头狼单体」预设。",
+        "修复自动拾取检测到装备却不拾取：修复 app.js 劫持总开关/抽屉未联动/双重 POST 与 500ms 开关弹跳，修复每帧重置注册时间及全拾取模式 300px 装备在框选/定点/光速下的僵死问题。",
+        "修复非 1–30 级自动打开包裹拖白药水到快捷键的问题：全链路仅允许 1–30 级起号激活态放行自动拖药水。",
+        "修复手移自打与手动让权期间被仲裁器/自动换线/加点/经验卡/鼠标漂移及 kmbox.release_all() 抢键干扰的问题。"
+    ],
+    "notes": "## 温柔冒险 3.1.12（龙骑光速压键盘/被撞策略/手移自打/手动让权 + 怪物技能路由全模式修复 + 自动拾取全模式解锁 + 非 1–30 级禁自动拖药水 + S01 底层加固）\n\n> **完全免费使用，仅限学习交流，严禁传播、商用或倒卖。**\n> **升级提示**：`3.1.1` ~ `3.1.11` 用户可直接自动升级轻量增量补丁 `WenRouMaoXian-3.1.12-Patch.exe`（`6.73 MiB`）；`3.1.0` 及更早版本自动选择全量原地升级安装包 `WenRouMaoXian-3.1.12-Setup.exe`（`27.14 MiB`，自动保留 `%APPDATA%\\温柔冒险` 配置与授权）。\n> **杀软提示**：如安装了卡巴斯基等杀软，请将安装目录及 `runtime\\pythonw.exe` 加入排除项/白名单，以免误杀拦截升级。\n\n### 新版本特性\n- **龙骑光速细化与持续压键盘**：新增「模拟压键盘」（`dragon_knight_lightspeed_hold_enabled`）与「框选一直攻击」（`combat_region_continuous_attack`），修复原生定点长按单帧缺怪/濒死即松键导致「只打一下」的问题；喝药/补 Buff 结束后 0 帧续按，切单体路由安全松旧按新，击退腾空态（`motion_state in {6,7}`）不空挥浪费 CD。\n- **被怪物撞击后策略（全职业通用）**：新增三态策略 `knockback_return_policy`，默认 **`attack_before_return`（被撞落地直接放技能，清完再归位）**，可选 **`stay_no_return`（被撞后同层就地重锚不自动归位）** 与 `return_first`（传统先归位）；同步打通台子护边与定点/框选/龙牧回位门禁（保留 `<28px` 悬崖防坠）。\n- **手移自打（手动移跳 · 自动锁头放技能）**：全链路屏蔽行走、跳跃、爬绳、瞬移与自动归位，绝不发 `kmbox.release_all()` 抢物理键；仅自动锁怪放技能、按怪物路由切单体、喝药、补 Buff 与脚下隔离拾取；移动/跳跃时不抢方向键，落地站定单次短按锁头，仲裁器/自动换线/加点/经验卡/鼠标漂移全面豁免。\n- **手动接管自动让权**：融合硬件 `KmboxHotkeyMonitor`（含微震动防抖）与 DMA 意图偏离双通道，手动操作时自动暂停脚本并保持自动喝药，无操作默认 5 秒（1–30 秒可配）后平滑恢复挂机。\n- **多控面板与 S01 底层加固**：热切旧方案自动复位新增扩展字段防跨方案残留，同步合入 S01 物理运动学、站位选择、DMA 布局读取与跨面板桥接加固。\n\n### 问题修复\n- **怪物技能路由全模式兼容**：`ext_config_registry` 包装 `automation_engine.replace` 根治配置克隆丢失全部扩展字段的问题；封堵 `_run_periodic_actions` 近身群攻旁路，统一龙骑光速预判/定点/龙牧路由与 `key_skill_overrides` 重映射；路由 UI 展示后端真实解析键，新增 `8220001`（驮狼雪人/头狼）名称与「雪人谷·头狼单体」预设。\n- **默认攻击间隔下光速失效**：修复默认 `attack_interval_mode=\"300-500\"` 下龙骑光速（非压键盘）与刷怪预判静默失效的问题。\n- **自动拾取全模式解锁与 UI 去竞态**：修复 `app.js` 劫持总开关 `auto_pickup` 与禁用死锁、抽屉勾选未联动 `selected_loot_enabled`、主从开关层级颠倒及 6 控件双重 POST / 500ms 开关弹跳；修复 `pickup_priority_hook` 每帧重置 `_pickup_registered_at` 及全拾取 300px 装备在框选/定点/光速下的僵死问题。\n- **非 1–30 级禁自动拖药水**：全链路严格门禁自动开包拖药水至快捷键，仅 1–30 级起号激活态放行，杜绝普通模式自动拖白药水到快捷键。\n\n### 文件校验（SHA-256）\n```text\nbc2a49f5e5f1fdba94aa34973f8fe2008704b576ee8da0d3d7276e4a67e8773d  WenRouMaoXian-3.1.12-Setup.exe\n4d704f891535d43b001206e5ee8477cba75e98c05eb5c4b499b7c81d7de056ea  WenRouMaoXian-3.1.12-Patch.exe\n```\n",
+    "patch": {
+        "name": "WenRouMaoXian-3.1.12-Patch.exe",
+        "size": 7053988,
+        "sha256": "4d704f891535d43b001206e5ee8477cba75e98c05eb5c4b499b7c81d7de056ea",
+        "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.12/WenRouMaoXian-3.1.12-Patch.exe",
+        "mirror_urls": []
+    },
+    "full": {
+        "name": "WenRouMaoXian-3.1.12-Setup.exe",
+        "size": 28460911,
+        "sha256": "bc2a49f5e5f1fdba94aa34973f8fe2008704b576ee8da0d3d7276e4a67e8773d",
+        "url": "https://github.com/DannyMesser/wenrou-classic-release/releases/download/v3.1.12/WenRouMaoXian-3.1.12-Setup.exe",
+        "mirror_urls": []
+    }
 }

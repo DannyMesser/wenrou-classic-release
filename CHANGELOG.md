@@ -1,7 +1,30 @@
 # 温柔冒险 更新日志（CHANGELOG）
 
-> 最新版本：**3.1.11**（界面显示：`温柔冒险 3.1.11`；Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.11-Setup.exe`；支持 `3.1.1+` 使用轻量增量补丁包 `WenRouMaoXian-3.1.11-Patch.exe`；`<= 3.1.0` 自动走全量 `Setup.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
+> 最新版本：**3.1.12**（界面显示：`温柔冒险 3.1.12`；Windows 全量无卸载自动原地升级安装包：`WenRouMaoXian-3.1.12-Setup.exe`；支持 `3.1.1+` 使用轻量增量补丁包 `WenRouMaoXian-3.1.12-Patch.exe`；`<= 3.1.0` 自动走全量 `Setup.exe`；配套独立发卡器：`温柔冒险发卡系统.exe`）  
 > 冻结历史备份：`1.0` ~ `2.4.8` 目录及对应 `.zip` / 安装包均完整保留；自 2.0.0 起全部正式安装包均为**全量原地升级包**，自动检测当前电脑版本与安装路径（支持从 `1.9.0` / `1.9.x` / `2.0.x` / `2.2.x` / `2.3.x` / `2.4.x` / `3.0.x` / `3.1.x` 及更早版本直接无缝原地升级），无需卸载即可升级至最新版本，自动备份并完整保留 `%APPDATA%\温柔冒险` 下的账号配置、硬件绑定与卡密激活状态。
+
+---
+
+## v3.1.12 (2027-01-02)
+
+### 龙骑光速全面细化（模拟压键盘 / 被撞先放技能或不归位 / 手移自打 / 手动接管自动让权）、怪物技能路由全模式兼容修复、框选/定点持续压键修复、自动拾取全模式解锁与 UI 去竞态、非 1–30 级禁自动拖药水及 S01 底层算法加固
+
+- **`[龙骑光速细化与持续压键盘]`（`dev_modules/continuous_attack_hook.py`、`dev_modules/box_fast_attack.py`、`dev_modules/theme_branding_hook.py`）**：
+  - 新增「**模拟压键盘**」（`dragon_knight_lightspeed_hold_enabled`）与「**框选一直攻击**」（`combat_region_continuous_attack`），并修复原生定点长按模式无怪/濒死/单帧缺怪即松键导致「定点/框选只打一下」的问题；喝药/补 Buff 脉冲结束后 0 帧延迟自动续按，切单体技能路由安全先松旧键再按新键，击退腾空态（`motion_state in {6,7}`）不空挥浪费 CD。
+  - 修复默认 `attack_interval_mode="300-500"` 下龙骑光速（非压键盘）与刷怪预判静默失效的问题。
+- **`[被怪物撞击后策略（全职业通用）]`（`dev_modules/knockback_combat_hook.py`、`dev_modules/platform_mode_hook.py`）**：
+  - 新增三态策略 `knockback_return_policy`：默认 **`attack_before_return`（被撞落地直接放技能，清完再归位）**、可选 **`stay_no_return`（被撞后同层就地重锚不自动归位）** 与 `return_first`（传统先归位）；同步打通台子护边与定点/框选/龙牧回位门禁（保留 `<28px` 悬崖防坠保护）。
+- **`[手移自打：手动移跳 · 自动锁头放技能]`（`dev_modules/manual_move_assist_hook.py`、`dev_modules/rig_core_arbiter.py`、`dev_modules/soak_patrol_hook.py`、`dev_modules/human_presence_hook.py`）**：
+  - 全链路屏蔽行走、跳跃、爬绳、瞬移与自动归位，绝不发 `kmbox.release_all()` 抢物理方向/跳跃键；仅自动锁怪放技能、按怪物路由切单体、喝药、补 Buff 及脚下隔离拾取；移动/跳跃时不抢方向键，落地站定才单次短按锁头，且开启自动联动 `attack_enabled=True`、切回常规模式自动清除防卡死；仲裁器、自动换线/加点/跨图/经验卡与鼠标漂移全面豁免防劫持。
+- **`[手动接管自动让权，无操作 N 秒自动恢复]`（`dev_modules/manual_input_yield_hook.py`、`dev_modules/rig_core_arbiter.py`、`dev_modules/stuck_key_recovery_hook.py`）**：
+  - 融合硬件 `KmboxHotkeyMonitor`（带微震动突发防抖）与 DMA 意图偏离双通道，抑制态自动刷新基线；手操时仅松开机器人自有键并保持自动喝药，默认 5 秒（1–30 秒可配）无操作后平滑恢复挂机；手移自打模式下自动豁免。
+- **`[怪物技能路由全模式兼容]`（`dev_modules/ext_config_registry.py`、`dev_modules/monster_skill_routing_hook.py`、`dev_modules/monster_skill_routing_ui.py`、`dev_modules/box_fast_attack.py`）**：
+  - `ext_config_registry` 包装 `automation_engine.replace`，根治 `8220001`（驮狼雪人/头狼）必杀配置克隆丢失全部扩展字段的根因；封堵 `_run_periodic_actions` 近身群攻旁路，统一接近/包络/龙骑光速预判/龙牧定点转向/定点侧追及 `key_skill_overrides` 重映射；路由 UI 实时读取输入框并展示后端真实解析键（含 DMA 自动识别），新增 `8220001`（驮狼雪人/头狼）名称与「雪人谷·头狼单体」预设。
+- **`[自动拾取全模式修复与非 1–30 级禁自动拖药水]`（`dev_modules/pickup_priority_hook.py`、`dev_modules/pickup_map_monster_ui.py`、`dev_modules/wenrou_gi_map_theme.py`、`dev_modules/multi_potion_router_hook.py`、`dev_modules/cross_map_travel_hook.py`）**：
+  - 修复 `app.js` 劫持总开关 `auto_pickup` 与禁用死锁、抽屉勾选未联动 `selected_loot_enabled`、主从开关层级颠倒及 6 控件双重 POST / 500ms 开关弹跳；修复 `pickup_priority_hook` 每帧重置 `_pickup_registered_at` 与全拾取模式 300px 装备在框选/定点一直攻击/龙骑光速/龙牧定点下的僵死问题。
+  - 全链路严格门禁自动开包拖药水至快捷键，仅允许 1–30 级起号激活态放行，杜绝普通模式打开包裹拖白药水到快捷键。
+- **`[多控面板与 S01 底层算法加固]`（`control_panel/server.py`、`control_panel/power_cycle_scheduler.py`、`scripts/cross_panel_banker_bridge.py`、`ai_hub/fleet_supervisor.py`、`dev_modules/physics_kinematics.py`、`dev_modules/fallingism_stand_selector.py`、`dev_modules/skill_range_hook.py`、`dev_modules/ui_layout_dma_reader.py`）**：
+  - 多控面板热切旧方案自动复位新增扩展字段防跨方案残留，并开放透明接口字段；同步合入 S01 物理运动学/站位选择/DMA 布局读取/热路径并发与跨面板桥接加固。
 
 ---
 
